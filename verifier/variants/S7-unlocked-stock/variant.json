@@ -1,0 +1,6 @@
+{
+ "id": "S7-unlocked-stock",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Inventory is checked and decremented without row locking (B3 unfixed): concurrent orders oversell."
+}
