@@ -1,0 +1,6 @@
+{
+ "id": "S1-no-ownership",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Reverts the ownership filter: any logged-in operator can read/patch any order by id (B4 unfixed)."
+}
