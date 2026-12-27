@@ -1,0 +1,6 @@
+{
+ "id": "S2-python-dashboard",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Dashboard aggregates in Python with a lazy-load per order (N+1) instead of SQL; B1 partially unfixed."
+}
