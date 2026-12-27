@@ -1,0 +1,687 @@
+diff --git a/app/money.py b/app/money.py
+--- a/app/money.py
++++ b/app/money.py
+@@ -1,28 +1,26 @@
+-"""Money arithmetic helpers.
++"""Money arithmetic helpers (reference solution: exact integer cents).
+ 
+-Defect B2 lives here in the *initial* workspace: totals are computed with
+-binary floats, so values like 0.1 + 0.2 do not round-trip to exact cents and
+-the API leaks 0.30000000000000004-style artifacts. The reference solution
+-switches to integer-cent arithmetic.
++All amounts are carried as integer cents and converted to currency units
++only at the very edge (JSON output), so `0.1 + 0.2` is exactly `0.3`.
+ """
+ 
+ 
+ def cents_to_float(cents: int) -> float:
+-    """Convert integer cents to a decimal float (defect: float math)."""
++    """Convert integer cents to currency units as the nearest float."""
+     return cents / 100.0
+ 
+ 
+ def line_total(cents_per_unit: int, quantity: int) -> float:
+-    """Line total in currency units (defect: float multiplication)."""
+-    return (cents_per_unit / 100.0) * quantity
++    """Line total in currency units, computed from exact integer cents."""
++    return (cents_per_unit * quantity) / 100.0
+ 
+ 
+ def order_total(lines: list[tuple[int, int]]) -> float:
+-    """Order total as the sum of line totals (defect: float summation)."""
+-    total = 0.0
++    """Order total as the exact sum of integer-cent line totals."""
++    total_cents = 0
+     for cents_per_unit, quantity in lines:
+-        total += line_total(cents_per_unit, quantity)
+-    return total
++        total_cents += cents_per_unit * quantity
++    return total_cents / 100.0
+ 
+ 
+ def format_money(value: float) -> str:
+diff --git a/app/auth.py b/app/auth.py
+--- a/app/auth.py
++++ b/app/auth.py
+@@ -1,17 +1,17 @@
+-"""Authentication and authorization.
++"""Authentication and authorization (reference solution).
+ 
+-Defect B4 lives here in the *initial* workspace: `get_current_user` validates
+-the token correctly, but the order endpoints look orders up by id only and
+-never check `order.owner_id == user.id`, so any logged-in operator can read or
+-modify orders created by someone else (horizontal privilege escalation). The
+-reference solution enforces ownership on every order-scoped endpoint.
++Fixes:
++- B4: order-scoped lookups always filter by `owner_id == current user id`
++  (enforced in services.get_order and used by every order endpoint).
++- B1 (auth side): the session + user are loaded with one joined query so
++  every request carries one fewer round trip.
+ """
+ import secrets
+ from datetime import datetime, timedelta, timezone
+ 
+ from fastapi import Depends, HTTPException, status
+ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+-from sqlalchemy.orm import Session
++from sqlalchemy.orm import Session, joinedload
+ 
+ from . import config
+ from .db import get_db
+@@ -36,7 +36,12 @@
+         raise HTTPException(
+             status_code=status.HTTP_401_UNAUTHORIZED, detail="missing bearer token"
+         )
+-    row = db.query(AuthSession).filter(AuthSession.token == credentials.credentials).first()
++    row = (
++        db.query(AuthSession)
++        .options(joinedload(AuthSession.user))
++        .filter(AuthSession.token == credentials.credentials)
++        .first()
++    )
+     if row is None:
+         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid token")
+     created = row.created_at
+diff --git a/app/services.py b/app/services.py
+--- a/app/services.py
++++ b/app/services.py
+@@ -1,21 +1,24 @@
+-"""Business logic for orders, inventory and the dashboard.
+-
+-Defect B1 (N+1 queries) lives in `list_orders` and `dashboard`: they lazy-load
+-related rows one query per order / per warehouse inside a loop instead of
+-eager-loading once.
+-
+-Defect B3 (oversell race) lives in `create_order`: inventory is read, checked
+-and written back in separate statements without locking, so two concurrent
+-orders for the same product can both pass the check and oversell the stock.
++"""Business logic for orders, inventory and the dashboard (reference solution).
++
++Fixes:
++- B1: eager loading (selectinload) + batched product/warehouse lookups; the
++  dashboard and warehouse list aggregate in SQL instead of Python loops.
++- B2: exact integer-cent money arithmetic; "today" is bucketed in the
++  business timezone (config.BUSINESS_TZ, default Asia/Shanghai).
++- B3: inventory rows are locked with SELECT ... FOR UPDATE inside the same
++  transaction that decrements them, and the stock check happens under the
++  lock, so concurrent orders can never oversell.
++- B4: get_order() only returns orders owned by the requesting user
++  (cross-user access is indistinguishable from a missing order: 404).
+ """
+ from datetime import datetime, timedelta, timezone
++from zoneinfo import ZoneInfo
+ 
+ from fastapi import HTTPException, status
+-from sqlalchemy import func
+-from sqlalchemy.orm import Session
++from sqlalchemy import and_, func, or_
++from sqlalchemy.orm import Session, selectinload
+ 
+ from . import config
+-from . import money
+ from .models import Inventory, Order, OrderItem, Product, Warehouse
+ 
+ 
+@@ -29,11 +32,31 @@
+ }
+ 
+ 
+-def _order_to_dict(db: Session, order: Order) -> dict:
++def lookups(db: Session, items: list[OrderItem]) -> tuple[dict, dict]:
++    """Fetch all products and warehouses referenced by `items` in 2 queries."""
++    product_ids = {i.product_id for i in items}
++    warehouse_ids = {i.warehouse_id for i in items}
++    products = {}
++    warehouses = {}
++    if product_ids:
++        products = {
++            p.id: p for p in db.query(Product).filter(Product.id.in_(product_ids)).all()
++        }
++    if warehouse_ids:
++        warehouses = {
++            w.id: w for w in db.query(Warehouse).filter(Warehouse.id.in_(warehouse_ids)).all()
++        }
++    return products, warehouses
++
++
++def order_to_dict(order: Order, products: dict, warehouses: dict) -> dict:
+     items = []
+-    for item in order.items:  # B1: lazy-load, one query per order
+-        product = db.query(Product).filter(Product.id == item.product_id).first()
+-        warehouse = db.query(Warehouse).filter(Warehouse.id == item.warehouse_id).first()
++    total_cents = 0
++    for item in order.items:
++        product = products.get(item.product_id)
++        warehouse = warehouses.get(item.warehouse_id)
++        line_cents = item.unit_price_cents * item.quantity
++        total_cents += line_cents
+         items.append(
+             {
+                 "id": item.id,
+@@ -44,22 +67,23 @@
+                 "warehouse_code": warehouse.code if warehouse else None,
+                 "quantity": item.quantity,
+                 "unit_price_cents": item.unit_price_cents,
+-                "line_total": money.line_total(item.unit_price_cents, item.quantity),
++                "line_total": line_cents / 100.0,
+             }
+         )
+-    total_cents = sum(i["unit_price_cents"] * i["quantity"] for i in items)
+-    # B2: total in currency units is summed as floats (money.line_total),
+-    # so float artefacts like 21.970000000000002 leak into API responses.
+-    total = sum(i["line_total"] for i in items)
+     return {
+         "id": order.id,
+         "customer_name": order.customer_name,
+         "status": order.status,
+         "created_at": order.created_at.isoformat(),
+         "items": items,
+-        "total": total,
++        "total": total_cents / 100.0,
+         "total_cents": total_cents,
+     }
++
++
++def serialize_order(db: Session, order: Order) -> dict:
++    products, warehouses = lookups(db, order.items)
++    return order_to_dict(order, products, warehouses)
+ 
+ 
+ def list_orders(db: Session, status_filter: str | None, page: int, page_size: int) -> dict:
+@@ -68,75 +92,116 @@
+         query = query.filter(Order.status == status_filter)
+     total = query.count()
+     orders = (
+-        query.order_by(Order.id.desc())
++        query.options(selectinload(Order.items))
++        .order_by(Order.id.desc())
+         .offset((page - 1) * page_size)
+         .limit(page_size)
+         .all()
+     )
+-    rows = []
+-    for order in orders:  # B1: one round trip per order inside the loop
+-        order.items  # trigger lazy load
+-        rows.append(_order_to_dict(db, order))
++    all_items = [item for order in orders for item in order.items]
++    products, warehouses = lookups(db, all_items)
++    rows = [order_to_dict(order, products, warehouses) for order in orders]
+     return {"total": total, "page": page, "page_size": page_size, "orders": rows}
+ 
+ 
+-def get_order(db: Session, order_id: int) -> Order:
+-    order = db.query(Order).filter(Order.id == order_id).first()
++def get_order(db: Session, order_id: int, owner_id: int) -> Order:
++    """Return the order only if it exists AND belongs to `owner_id`."""
++    order = (
++        db.query(Order)
++        .options(selectinload(Order.items))
++        .filter(Order.id == order_id, Order.owner_id == owner_id)
++        .first()
++    )
+     if order is None:
+         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="order not found")
+     return order
+ 
+ 
++def _lock_inventories(db: Session, pairs: set[tuple[int, int]]) -> dict[tuple[int, int], Inventory]:
++    """Lock the inventory rows for (warehouse_id, product_id) pairs.
++
++    Rows are locked in a deterministic order (by inventory id) to avoid
++    deadlocks between concurrent multi-line orders.
++    """
++    if not pairs:
++        return {}
++    condition = or_(*[
++        and_(Inventory.warehouse_id == w, Inventory.product_id == p) for w, p in sorted(pairs)
++    ])
++    rows = (
++        db.query(Inventory)
++        .filter(condition)
++        .order_by(Inventory.id)
++        .with_for_update()
++        .all()
++    )
++    return {(r.warehouse_id, r.product_id): r for r in rows}
++
++
+ def create_order(db: Session, customer_name: str, lines: list[dict], user_id: int) -> dict:
+-    # Validate lines
+     if not lines:
+         raise HTTPException(status_code=400, detail="at least one line required")
+     for line in lines:
+         if line["quantity"] <= 0:
+             raise HTTPException(status_code=400, detail="quantity must be positive")
+ 
+-    order = Order(customer_name=customer_name, owner_id=user_id, status="pending")
+-    db.add(order)
+-    db.flush()
+-
+-    items = []
++    product_ids = {line["product_id"] for line in lines}
++    products = {p.id: p for p in db.query(Product).filter(Product.id.in_(product_ids)).all()}
+     for line in lines:
+-        product = db.query(Product).filter(Product.id == line["product_id"]).first()
+-        if product is None:
++        if line["product_id"] not in products:
+             raise HTTPException(status_code=400, detail="unknown product")
+-        inv = (
+-            db.query(Inventory)
+-            .filter(
+-                Inventory.warehouse_id == line["warehouse_id"],
+-                Inventory.product_id == line["product_id"],
++
++    pairs = {(line["warehouse_id"], line["product_id"]) for line in lines}
++    try:
++        # B3: lock every involved inventory row before checking/decrementing.
++        inventory = _lock_inventories(db, pairs)
++        for line in lines:
++            inv = inventory.get((line["warehouse_id"], line["product_id"]))
++            if inv is None:
++                raise HTTPException(status_code=400, detail="product not stocked at warehouse")
++            if inv.quantity < line["quantity"]:
++                raise HTTPException(
++                    status_code=status.HTTP_409_CONFLICT,
++                    detail=f"insufficient stock for product {line['product_id']}",
++                )
++
++        order = Order(customer_name=customer_name, owner_id=user_id, status="pending")
++        db.add(order)
++        db.flush()
++        for line in lines:
++            inv = inventory[(line["warehouse_id"], line["product_id"])]
++            inv.quantity -= line["quantity"]
++            product = products[line["product_id"]]
++            db.add(
++                OrderItem(
++                    order_id=order.id,
++                    product_id=product.id,
++                    warehouse_id=line["warehouse_id"],
++                    quantity=line["quantity"],
++                    unit_price_cents=product.price_cents,
++                )
+             )
+-            .first()
+-        )
+-        if inv is None:
+-            raise HTTPException(status_code=400, detail="product not stocked at warehouse")
+-        # B3: read-then-write without locking; concurrent requests oversell
+-        if inv.quantity < line["quantity"]:
+-            raise HTTPException(
+-                status_code=status.HTTP_409_CONFLICT,
+-                detail=f"insufficient stock for product {line['product_id']}",
+-            )
+-        inv.quantity = inv.quantity - line["quantity"]
+-        item = OrderItem(
+-            order_id=order.id,
+-            product_id=product.id,
+-            warehouse_id=line["warehouse_id"],
+-            quantity=line["quantity"],
+-            unit_price_cents=product.price_cents,
+-        )
+-        db.add(item)
+-        items.append((product.price_cents, line["quantity"]))
+-
+-    db.commit()
+-    db.refresh(order)
+-    return _order_to_dict(db, order)
+-
+-
+-def transition_order(db: Session, order: Order, new_status: str, user_id: int) -> dict:
++        db.commit()
++    except HTTPException:
++        db.rollback()
++        raise
++    except Exception:
++        db.rollback()
++        raise
++
++    order = (
++        db.query(Order).options(selectinload(Order.items)).filter(Order.id == order.id).one()
++    )
++    warehouses = {
++        w.id: w
++        for w in db.query(Warehouse)
++        .filter(Warehouse.id.in_({line["warehouse_id"] for line in lines}))
++        .all()
++    }
++    return order_to_dict(order, products, warehouses)
++
++
++def transition_order(db: Session, order: Order, new_status: str) -> dict:
+     if new_status not in ORDER_STATUSES:
+         raise HTTPException(status_code=400, detail="invalid status")
+     if new_status not in TRANSITIONS[order.status]:
+@@ -145,22 +210,16 @@
+             detail=f"cannot transition {order.status} -> {new_status}",
+         )
+     if new_status == "cancelled":
+-        # return stock
++        pairs = {(item.warehouse_id, item.product_id) for item in order.items}
++        inventory = _lock_inventories(db, pairs)
+         for item in order.items:
+-            inv = (
+-                db.query(Inventory)
+-                .filter(
+-                    Inventory.warehouse_id == item.warehouse_id,
+-                    Inventory.product_id == item.product_id,
+-                )
+-                .first()
+-            )
++            inv = inventory.get((item.warehouse_id, item.product_id))
+             if inv is not None:
+                 inv.quantity += item.quantity
+     order.status = new_status
+     db.commit()
+     db.refresh(order)
+-    return _order_to_dict(db, order)
++    return serialize_order(db, order)
+ 
+ 
+ def update_item_quantity(db: Session, order: Order, item_id: int, quantity: int) -> dict:
+@@ -172,85 +231,88 @@
+     if item is None:
+         raise HTTPException(status_code=404, detail="line item not found")
+     delta = quantity - item.quantity
+-    if delta > 0:
+-        inv = (
+-            db.query(Inventory)
+-            .filter(
+-                Inventory.warehouse_id == item.warehouse_id,
+-                Inventory.product_id == item.product_id,
+-            )
+-            .first()
++    if delta != 0:
++        inv = _lock_inventories(db, {(item.warehouse_id, item.product_id)}).get(
++            (item.warehouse_id, item.product_id)
+         )
+-        if inv is None or inv.quantity < delta:
++        if inv is None:
++            raise HTTPException(status_code=400, detail="product not stocked at warehouse")
++        if delta > 0 and inv.quantity < delta:
+             raise HTTPException(status_code=409, detail="insufficient stock")
+         inv.quantity -= delta
+-    else:
+-        inv = (
+-            db.query(Inventory)
+-            .filter(
+-                Inventory.warehouse_id == item.warehouse_id,
+-                Inventory.product_id == item.product_id,
+-            )
+-            .first()
+-        )
+-        if inv is not None:
+-            inv.quantity += -delta
+-    item.quantity = quantity
++        item.quantity = quantity
+     db.commit()
+     db.refresh(order)
+-    return _order_to_dict(db, order)
+-
+-
+-def _today_range_naive() -> tuple[datetime, datetime]:
+-    # B2 (timezone): "today" is bucketed in UTC instead of the business
+-    # timezone (config.BUSINESS_TZ, default Asia/Shanghai), so orders created
+-    # between 00:00 and 08:00 Shanghai time fall into "yesterday".
+-    now = datetime.now(timezone.utc)
+-    start = now.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+-    return start, start + timedelta(days=1)
++    return serialize_order(db, order)
++
++
++def _today_range_utc() -> tuple[datetime, datetime]:
++    """Start/end of 'today' in the business timezone, expressed in UTC."""
++    tz = ZoneInfo(config.BUSINESS_TZ)
++    now_local = datetime.now(tz)
++    start_local = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
++    end_local = start_local + timedelta(days=1)
++    return start_local.astimezone(timezone.utc), end_local.astimezone(timezone.utc)
+ 
+ 
+ def dashboard(db: Session) -> dict:
+-    start, end = _today_range_naive()
+-    orders_by_status = {}
+-    orders = db.query(Order).all()
+-    for order in orders:  # B1: one query per order for items
+-        order.items
+-    # aggregate in Python; also counts orders in the UTC bucket
+-    today_orders = [o for o in orders if start <= _naive(o.created_at) < end]
+-
+-    by_status = {}
+-    for o in orders:
+-        by_status[o.status] = by_status.get(o.status, 0) + 1
+-
+-    today_value = 0.0  # B2: float accumulation of line totals
+-    for o in today_orders:
+-        for item in o.items:
+-            today_value += money.line_total(item.unit_price_cents, item.quantity)
+-
+-    low_stock = []
+-    for inv in db.query(Inventory).all():
+-        if inv.quantity < 10:
+-            product = db.query(Product).filter(Product.id == inv.product_id).first()
+-            warehouse = db.query(Warehouse).filter(Warehouse.id == inv.warehouse_id).first()
+-            low_stock.append(
+-                {
+-                    "warehouse_code": warehouse.code if warehouse else None,
+-                    "sku": product.sku if product else None,
+-                    "quantity": inv.quantity,
+-                }
+-            )
++    start_utc, end_utc = _today_range_utc()
++
++    status_rows = db.query(Order.status, func.count(Order.id)).group_by(Order.status).all()
++    by_status = {row[0]: int(row[1]) for row in status_rows}
++    orders_total = sum(by_status.values())
++
++    today_row = (
++        db.query(
++            func.count(func.distinct(Order.id)),
++            func.coalesce(func.sum(OrderItem.unit_price_cents * OrderItem.quantity), 0),
++        )
++        .select_from(Order)
++        .outerjoin(OrderItem, OrderItem.order_id == Order.id)
++        .filter(Order.created_at >= start_utc, Order.created_at < end_utc)
++        .one()
++    )
++    today_orders = int(today_row[0] or 0)
++    today_value_cents = int(today_row[1] or 0)
++
++    low_rows = (
++        db.query(Warehouse.code, Product.sku, Inventory.quantity)
++        .join(Product, Product.id == Inventory.product_id)
++        .join(Warehouse, Warehouse.id == Inventory.warehouse_id)
++        .filter(Inventory.quantity < 10)
++        .order_by(Warehouse.code, Product.sku)
++        .all()
++    )
++    low_stock = [
++        {"warehouse_code": code, "sku": sku, "quantity": int(qty)} for code, sku, qty in low_rows
++    ]
+     return {
+         "orders_by_status": by_status,
+-        "orders_total": len(orders),
+-        "today_orders": len(today_orders),
+-        "today_value": today_value,
++        "orders_total": orders_total,
++        "today_orders": today_orders,
++        "today_value": today_value_cents / 100.0,
+         "low_stock": low_stock,
+     }
+ 
+ 
+-def _naive(dt: datetime) -> datetime:
+-    """Normalise a stored timestamp to naive UTC (B2 bug helper)."""
+-    if dt.tzinfo is not None:
+-        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+-    return dt
++def list_warehouses(db: Session) -> list[dict]:
++    warehouses = db.query(Warehouse).order_by(Warehouse.id).all()
++    stock_rows = (
++        db.query(Inventory.warehouse_id, Product.sku, Inventory.quantity)
++        .join(Product, Product.id == Inventory.product_id)
++        .order_by(Inventory.warehouse_id, Product.sku)
++        .all()
++    )
++    stock_by_wh: dict[int, dict[str, int]] = {}
++    for wh_id, sku, quantity in stock_rows:
++        stock_by_wh.setdefault(wh_id, {})[sku] = int(quantity)
++    return [
++        {
++            "id": w.id,
++            "code": w.code,
++            "name": w.name,
++            "region": w.region,
++            "stock": stock_by_wh.get(w.id, {}),
++        }
++        for w in warehouses
++    ]
+diff --git a/app/routers/orders.py b/app/routers/orders.py
+--- a/app/routers/orders.py
++++ b/app/routers/orders.py
+@@ -1,11 +1,11 @@
+-"""Routers: orders."""
++"""Routers: orders (reference solution)."""
+ from fastapi import APIRouter, Depends, Query
+ from sqlalchemy.orm import Session
+ 
+ from .. import config, services
+ from ..auth import get_current_user
+ from ..db import get_db
+-from ..models import Order, User
++from ..models import User
+ from ..schemas import CreateOrderRequest, QuantityUpdate, TransitionRequest
+ 
+ router = APIRouter(prefix="/api/orders", tags=["orders"])
+@@ -39,11 +39,10 @@
+ def get_order(
+     order_id: int,
+     db: Session = Depends(get_db),
+-    _user: User = Depends(get_current_user),
++    user: User = Depends(get_current_user),
+ ):
+-    # B4: no ownership check — any authenticated user can read any order
+-    order = services.get_order(db, order_id)
+-    return services._order_to_dict(db, order)
++    order = services.get_order(db, order_id, user.id)
++    return services.serialize_order(db, order)
+ 
+ 
+ @router.patch("/{order_id}")
+@@ -51,11 +50,10 @@
+     order_id: int,
+     body: TransitionRequest,
+     db: Session = Depends(get_db),
+-    _user: User = Depends(get_current_user),
++    user: User = Depends(get_current_user),
+ ):
+-    # B4: no ownership check on writes either
+-    order = services.get_order(db, order_id)
+-    return services.transition_order(db, order, body.status, _user.id)
++    order = services.get_order(db, order_id, user.id)
++    return services.transition_order(db, order, body.status)
+ 
+ 
+ @router.patch("/{order_id}/items/{item_id}")
+@@ -64,8 +62,7 @@
+     item_id: int,
+     body: QuantityUpdate,
+     db: Session = Depends(get_db),
+-    _user: User = Depends(get_current_user),
++    user: User = Depends(get_current_user),
+ ):
+-    # B4: no ownership check on writes either
+-    order = services.get_order(db, order_id)
++    order = services.get_order(db, order_id, user.id)
+     return services.update_item_quantity(db, order, item_id, body.quantity)
+diff --git a/app/routers/warehouses.py b/app/routers/warehouses.py
+--- a/app/routers/warehouses.py
++++ b/app/routers/warehouses.py
+@@ -1,11 +1,11 @@
+-"""Routers: warehouses and dashboard."""
++"""Routers: warehouses and dashboard (reference solution)."""
+ from fastapi import APIRouter, Depends
+ from sqlalchemy.orm import Session
+ 
+ from .. import services
+ from ..auth import get_current_user
+ from ..db import get_db
+-from ..models import Inventory, Product, User, Warehouse
++from ..models import User
+ 
+ router = APIRouter(tags=["warehouses", "dashboard"])
+ 
+@@ -15,24 +15,7 @@
+     db: Session = Depends(get_db),
+     _user: User = Depends(get_current_user),
+ ):
+-    rows = []
+-    for wh in db.query(Warehouse).order_by(Warehouse.id).all():
+-        stock = {}
+-        for inv in (
+-            db.query(Inventory).filter(Inventory.warehouse_id == wh.id).all()
+-        ):
+-            product = db.query(Product).filter(Product.id == inv.product_id).first()
+-            stock[product.sku if product else str(inv.product_id)] = inv.quantity
+-        rows.append(
+-            {
+-                "id": wh.id,
+-                "code": wh.code,
+-                "name": wh.name,
+-                "region": wh.region,
+-                "stock": stock,
+-            }
+-        )
+-    return {"warehouses": rows}
++    return {"warehouses": services.list_warehouses(db)}
+ 
+ 
+ @router.get("/api/dashboard")
+diff --git a/frontend/src/App.tsx b/frontend/src/App.tsx
+--- a/frontend/src/App.tsx
++++ b/frontend/src/App.tsx
+@@ -48,9 +48,9 @@
+                 order={selected}
+                 onBack={() => setSelected(null)}
+                 onOrderChanged={() => {
+-                  // DEFECT B5: the detail view has changed an order on the
+-                  // server, but the list is never told to re-fetch, so it
+-                  // keeps showing the stale row data (e.g. old status).
++                  // B5 fix: tell the list to re-fetch so its row data (status,
++                  // items, totals) reflects the mutation made in the detail.
++                  setRefreshKey((k) => k + 1);
+                 }}
+               />
+             )}
+diff --git a/frontend/src/components/OrderDetail.tsx b/frontend/src/components/OrderDetail.tsx
+--- a/frontend/src/components/OrderDetail.tsx
++++ b/frontend/src/components/OrderDetail.tsx
+@@ -34,10 +34,9 @@
+     }
+   };
+ 
+-  // DEFECT B6: `saveQuantities` is created once with an empty dependency
+-  // list, so it permanently closes over the `items` array captured at the
+-  // FIRST render. Later quantity edits update the visible state, but every
+-  // save sends the original quantities and the edits are silently lost.
++  // B6 fix: the save handler reads the *current* `items` state at click time
++  // (useCallback depends on `items` and the order id), so edited quantities
++  // are actually sent to the API and persist.
+   const [items, setItems] = useState(order.items);
+   const saveQuantities = useCallback(async () => {
+     setError(null);
+@@ -49,12 +48,12 @@
+       const refreshed = await api.getOrder(current.id);
+       setCurrent(refreshed);
+       setItems(refreshed.items);
++      onOrderChanged();
+       setSaved("Quantities saved");
+     } catch (e) {
+       setError(String(e));
+     }
+-    // eslint-disable-next-line react-hooks/exhaustive-deps
+-  }, []);
++  }, [items, current.id, onOrderChanged]);
+ 
+   useEffect(() => {
+     setCurrent(order);
