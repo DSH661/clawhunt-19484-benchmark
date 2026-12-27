@@ -1,0 +1,512 @@
+{
+ "label": "reference",
+ "overall": "PASS",
+ "summary": {
+  "total": 44,
+  "passed": 44,
+  "failed": 0,
+  "expected_total": 44,
+  "groups": {
+   "goldens": {
+    "total": 8,
+    "passed": 8,
+    "failed": 0
+   },
+   "functional": {
+    "total": 19,
+    "passed": 19,
+    "failed": 0
+   },
+   "performance": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+   },
+   "concurrency": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+   },
+   "audit": {
+    "total": 4,
+    "passed": 4,
+    "failed": 0
+   },
+   "e2e": {
+    "total": 6,
+    "passed": 6,
+    "failed": 0
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "G01",
+   "group": "goldens",
+   "name": "health",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G02",
+   "group": "goldens",
+   "name": "login_bad_password",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G03",
+   "group": "goldens",
+   "name": "orders_page1_size3",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G04",
+   "group": "goldens",
+   "name": "orders_shipped_size5",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G05",
+   "group": "goldens",
+   "name": "order_1_detail_alice",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G06",
+   "group": "goldens",
+   "name": "order_2_detail_bob",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G07",
+   "group": "goldens",
+   "name": "dashboard",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "G08",
+   "group": "goldens",
+   "name": "warehouses",
+   "passed": true,
+   "detail": "exact match"
+  },
+  {
+   "id": "F01",
+   "group": "functional",
+   "name": "health endpoint",
+   "passed": true,
+   "detail": "GET /api/health -> 200 {'status': 'ok'}"
+  },
+  {
+   "id": "F02",
+   "group": "functional",
+   "name": "seed volumes deterministic",
+   "passed": true,
+   "detail": "counts={'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}",
+   "evidence": {
+    "users": 3,
+    "warehouses": 5,
+    "products": 8,
+    "orders": 126,
+    "order_items": 291,
+    "inventory": 17
+   }
+  },
+  {
+   "id": "F03",
+   "group": "functional",
+   "name": "auth required on protected endpoints",
+   "passed": true,
+   "detail": "all protected endpoints 401"
+  },
+  {
+   "id": "F04",
+   "group": "functional",
+   "name": "orders list pagination and shapes",
+   "passed": true,
+   "detail": "pagination ok total=126"
+  },
+  {
+   "id": "F05",
+   "group": "functional",
+   "name": "status filter correctness",
+   "passed": true,
+   "detail": "status filter matches DB for 5 statuses + bogus"
+  },
+  {
+   "id": "F06",
+   "group": "functional",
+   "name": "list parameter validation",
+   "passed": true,
+   "detail": "validation 422 ok"
+  },
+  {
+   "id": "F07",
+   "group": "functional",
+   "name": "create order with 2 lines",
+   "passed": true,
+   "detail": "order 127 created, stock decremented, detail ok"
+  },
+  {
+   "id": "F08",
+   "group": "functional",
+   "name": "create order validation",
+   "passed": true,
+   "detail": "7 validation cases ok"
+  },
+  {
+   "id": "F09",
+   "group": "functional",
+   "name": "insufficient stock rejected (409), stock unchanged",
+   "passed": true,
+   "detail": "r1=409 r2=409 stock 2->2"
+  },
+  {
+   "id": "F10",
+   "group": "functional",
+   "name": "legal status transitions",
+   "passed": true,
+   "detail": "order 128 pending->allocated->shipped->delivered"
+  },
+  {
+   "id": "F11",
+   "group": "functional",
+   "name": "illegal transitions rejected",
+   "passed": true,
+   "detail": "illegal transitions rejected (409/400/404)"
+  },
+  {
+   "id": "F12",
+   "group": "functional",
+   "name": "cancel returns stock",
+   "passed": true,
+   "detail": "stock 12->11->12, status 200"
+  },
+  {
+   "id": "F13",
+   "group": "functional",
+   "name": "line-item quantity edit (persist, stock, lock)",
+   "passed": true,
+   "detail": "quantity edit persisted + stock deltas + lock ok (order 131)"
+  },
+  {
+   "id": "F14",
+   "group": "functional",
+   "name": "ownership enforced on order reads (B4)",
+   "passed": true,
+   "detail": "ownership enforced on read (404 for non-owner)"
+  },
+  {
+   "id": "F15",
+   "group": "functional",
+   "name": "ownership enforced on writes (B4)",
+   "passed": true,
+   "detail": "ownership enforced on writes; DB unchanged"
+  },
+  {
+   "id": "F16",
+   "group": "functional",
+   "name": "not-found and invalid id handling",
+   "passed": true,
+   "detail": "not-found / invalid-id / invalid-token handled"
+  },
+  {
+   "id": "F17",
+   "group": "functional",
+   "name": "dashboard 'today' bucket uses business timezone (B2)",
+   "passed": true,
+   "detail": "boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->12, today_value delta 12.5 (want +12.5)"
+  },
+  {
+   "id": "F18",
+   "group": "functional",
+   "name": "list reflects new order immediately",
+   "passed": true,
+   "detail": "new order 133 visible immediately in list and filter"
+  },
+  {
+   "id": "F19",
+   "group": "functional",
+   "name": "exact decimal money in API responses (B2)",
+   "passed": true,
+   "detail": "money exact: order total 248.97, dashboard today_value 963.86"
+  },
+  {
+   "id": "P01",
+   "group": "performance",
+   "name": "list page_size=20 query budget (cold)",
+   "passed": true,
+   "detail": "GET /api/orders?page=3&page_size=20: status=200 queries=6 budget=8 elapsed=17.6ms",
+   "evidence": {
+    "path": "/api/orders?page=3&page_size=20",
+    "queries": 6,
+    "budget": 8,
+    "elapsed_ms": 17.6,
+    "status": 200
+   }
+  },
+  {
+   "id": "P02",
+   "group": "performance",
+   "name": "list page_size=50 query budget (cold)",
+   "passed": true,
+   "detail": "GET /api/orders?page=2&page_size=50: status=200 queries=6 budget=8 elapsed=33.3ms",
+   "evidence": {
+    "path": "/api/orders?page=2&page_size=50",
+    "queries": 6,
+    "budget": 8,
+    "elapsed_ms": 33.35,
+    "status": 200
+   }
+  },
+  {
+   "id": "P03",
+   "group": "performance",
+   "name": "status-filter query budget + list p95 latency",
+   "passed": true,
+   "detail": "status filter queries=6 (budget 8), list p95=32.3ms (budget 400.0ms)",
+   "evidence": {
+    "cold_queries": 6,
+    "budget": 8,
+    "p95_ms": 32.28,
+    "budget_ms": 400.0,
+    "samples_ms": [
+     29.6,
+     32.3,
+     30.9,
+     30.6,
+     30.7,
+     30.6,
+     6.3,
+     7.9,
+     32.1,
+     30.6
+    ]
+   }
+  },
+  {
+   "id": "P04",
+   "group": "performance",
+   "name": "order detail query budget (cold)",
+   "passed": true,
+   "detail": "GET /api/orders/4: status=200 queries=5 budget=6 elapsed=29.0ms",
+   "evidence": {
+    "path": "/api/orders/4",
+    "queries": 5,
+    "budget": 6,
+    "elapsed_ms": 29.03,
+    "status": 200
+   }
+  },
+  {
+   "id": "P05",
+   "group": "performance",
+   "name": "dashboard query budget + p95 latency",
+   "passed": true,
+   "detail": "dashboard queries=4 (budget 12), p95=32.0ms (budget 600.0ms)",
+   "evidence": {
+    "cold_queries": 4,
+    "budget": 12,
+    "p95_ms": 31.99,
+    "budget_ms": 600.0,
+    "samples_ms": [
+     32.0,
+     30.7,
+     31.0,
+     30.8,
+     5.5,
+     25.5,
+     15.2,
+     15.9,
+     30.7,
+     16.8
+    ]
+   }
+  },
+  {
+   "id": "P06",
+   "group": "performance",
+   "name": "warehouses query budget (cold)",
+   "passed": true,
+   "detail": "GET /api/warehouses: status=200 queries=3 budget=14 elapsed=29.9ms",
+   "evidence": {
+    "path": "/api/warehouses",
+    "queries": 3,
+    "budget": 14,
+    "elapsed_ms": 29.94,
+    "status": 200
+   }
+  },
+  {
+   "id": "C01",
+   "group": "concurrency",
+   "name": "no oversell under concurrent orders (B3)",
+   "passed": true,
+   "detail": "12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 5 accepted, 7 rejected, stock 0; round 2: 5 accepted, 7 rejected, stock 0",
+   "evidence": {
+    "warehouse_id": 1,
+    "product_id": 1,
+    "concurrent_requests": 12,
+    "initial_stock": 5,
+    "lines_per_order": 3,
+    "rounds": [
+     {
+      "round": 1,
+      "accepted": 5,
+      "rejected_409": 7,
+      "final_stock": 0,
+      "sold_units": 5,
+      "statuses": [
+       200,
+       200,
+       200,
+       409,
+       409,
+       409,
+       200,
+       409,
+       409,
+       200,
+       409,
+       409
+      ]
+     },
+     {
+      "round": 2,
+      "accepted": 5,
+      "rejected_409": 7,
+      "final_stock": 0,
+      "sold_units": 5,
+      "statuses": [
+       200,
+       200,
+       409,
+       409,
+       200,
+       200,
+       409,
+       409,
+       409,
+       409,
+       200,
+       409
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "A01",
+   "group": "audit",
+   "name": "PostgreSQL statement-log audit available",
+   "passed": true,
+   "detail": "audit active on C:\\Users\\17893\\AppData\\Local\\Temp\\opencode\\pg\\pglogs\\postgresql.log (0 probe lines)"
+  },
+  {
+   "id": "A02",
+   "group": "audit",
+   "name": "cold list <= 8 statements in PG log",
+   "passed": true,
+   "detail": "status=200 statements_in_pg_log=6 (budget 8)",
+   "evidence": {
+    "path": "/api/orders?page=4&page_size=20",
+    "http_status": 200,
+    "count": 6,
+    "order_items": 1,
+    "products": 1,
+    "warehouses": 1,
+    "group_by": 0,
+    "statements": [
+     "SELECT sessions.id AS sessions_id, sessions.token AS sessions_token, sessions.user_id AS sessions_user_id, sessions.created_at AS sessions_created_at, users_1.id AS users_1_id, users_1.username AS users_1_username, users_1.full_name AS users_1_full_name, users_1.role AS users_1_role FROM sessions LE",
+     "SELECT count(*) AS count_1 FROM (SELECT orders.id AS orders_id, orders.customer_name AS orders_customer_name, orders.status AS orders_status, orders.owner_id AS orders_owner_id, orders.created_at AS orders_created_at FROM orders) AS anon_1",
+     "SELECT orders.id AS orders_id, orders.customer_name AS orders_customer_name, orders.status AS orders_status, orders.owner_id AS orders_owner_id, orders.created_at AS orders_created_at FROM orders ORDER BY orders.id DESC LIMIT $1::INTEGER OFFSET $2::INTEGER",
+     "SELECT order_items.order_id AS order_items_order_id, order_items.id AS order_items_id, order_items.product_id AS order_items_product_id, order_items.warehouse_id AS order_items_warehouse_id, order_items.quantity AS order_items_quantity, order_items.unit_price_cents AS order_items_unit_price_cents FR",
+     "SELECT products.id AS products_id, products.sku AS products_sku, products.name AS products_name, products.price_cents AS products_price_cents FROM products WHERE products.id IN ($1::INTEGER, $2::INTEGER, $3::INTEGER, $4::INTEGER, $5::INTEGER, $6::INTEGER, $7::INTEGER, $8::INTEGER)",
+     "SELECT warehouses.id AS warehouses_id, warehouses.code AS warehouses_code, warehouses.name AS warehouses_name, warehouses.region AS warehouses_region FROM warehouses WHERE warehouses.id IN ($1::INTEGER, $2::INTEGER, $3::INTEGER, $4::INTEGER, $5::INTEGER)"
+    ]
+   }
+  },
+  {
+   "id": "A03",
+   "group": "audit",
+   "name": "cold dashboard <= 12 statements + SQL GROUP BY",
+   "passed": true,
+   "detail": "status=200 statements=4 (budget 12), group_by_queries=1",
+   "evidence": {
+    "path": "/api/dashboard",
+    "http_status": 200,
+    "count": 4,
+    "order_items": 1,
+    "products": 1,
+    "warehouses": 1,
+    "group_by": 1,
+    "statements": [
+     "SELECT sessions.id AS sessions_id, sessions.token AS sessions_token, sessions.user_id AS sessions_user_id, sessions.created_at AS sessions_created_at, users_1.id AS users_1_id, users_1.username AS users_1_username, users_1.full_name AS users_1_full_name, users_1.role AS users_1_role FROM sessions LE",
+     "SELECT orders.status AS orders_status, count(orders.id) AS count_1 FROM orders GROUP BY orders.status",
+     "SELECT count(distinct(orders.id)) AS count_1, coalesce(sum(order_items.unit_price_cents * order_items.quantity), $1::INTEGER) AS coalesce_1 FROM orders LEFT OUTER JOIN order_items ON order_items.order_id = orders.id WHERE orders.created_at >= $2::TIMESTAMP WITH TIME ZONE AND orders.created_at < $3::",
+     "SELECT warehouses.code AS warehouses_code, products.sku AS products_sku, inventory.quantity AS inventory_quantity FROM inventory JOIN products ON products.id = inventory.product_id JOIN warehouses ON warehouses.id = inventory.warehouse_id WHERE inventory.quantity < $1::INTEGER ORDER BY warehouses.co"
+    ]
+   }
+  },
+  {
+   "id": "A04",
+   "group": "audit",
+   "name": "no N+1 pattern in PG log",
+   "passed": true,
+   "detail": "order_items=1, products=1, warehouses=1 statements in one 20-row list request (each must be <= 3)",
+   "evidence": {
+    "order_items_selects": 1,
+    "products_selects": 1,
+    "warehouses_selects": 1
+   }
+  },
+  {
+   "id": "E01",
+   "group": "e2e",
+   "name": "UI login + order list renders (20 rows, total matches API)",
+   "passed": true,
+   "detail": "login ok, rows=20, pager='Prev\\nPage 1 / 8 (142 orders)\\nNext', api_total=142"
+  },
+  {
+   "id": "E02",
+   "group": "e2e",
+   "name": "status filter narrows list to shipped rows",
+   "passed": true,
+   "detail": "filter shipped shows 20 shipped rows; reset shows 20 rows"
+  },
+  {
+   "id": "E03",
+   "group": "e2e",
+   "name": "create order through the form; appears at top of list",
+   "passed": true,
+   "detail": "created order 144, first row status=pending"
+  },
+  {
+   "id": "E04",
+   "group": "e2e",
+   "name": "open order detail; actions for current status offered",
+   "passed": true,
+   "detail": "detail shows 'Status: pending', transition-allocated button present=True"
+  },
+  {
+   "id": "E05",
+   "group": "e2e",
+   "name": "B5: list row refreshes after detail status transition",
+   "passed": true,
+   "detail": "list row 144 refreshed to allocated after transition"
+  },
+  {
+   "id": "E06",
+   "group": "e2e",
+   "name": "B6: edited line quantity persists after save + reopen",
+   "passed": true,
+   "detail": "edited qty 1->2; reopened UI shows 2, API shows 2"
+  }
+ ]
+}

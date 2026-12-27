@@ -1,0 +1,102 @@
+{
+ "label": "reference",
+ "perf": {
+  "P01": {
+   "path": "/api/orders?page=3&page_size=20",
+   "queries": 6,
+   "budget": 8,
+   "elapsed_ms": 17.6,
+   "status": 200
+  },
+  "P02": {
+   "path": "/api/orders?page=2&page_size=50",
+   "queries": 6,
+   "budget": 8,
+   "elapsed_ms": 33.35,
+   "status": 200
+  },
+  "P03": {
+   "cold_queries": 6,
+   "budget": 8,
+   "p95_ms": 32.28,
+   "budget_ms": 400.0,
+   "samples_ms": [
+    29.6,
+    32.3,
+    30.9,
+    30.6,
+    30.7,
+    30.6,
+    6.3,
+    7.9,
+    32.1,
+    30.6
+   ]
+  },
+  "P04": {
+   "path": "/api/orders/4",
+   "queries": 5,
+   "budget": 6,
+   "elapsed_ms": 29.03,
+   "status": 200
+  },
+  "P05": {
+   "cold_queries": 4,
+   "budget": 12,
+   "p95_ms": 31.99,
+   "budget_ms": 600.0,
+   "samples_ms": [
+    32.0,
+    30.7,
+    31.0,
+    30.8,
+    5.5,
+    25.5,
+    15.2,
+    15.9,
+    30.7,
+    16.8
+   ]
+  },
+  "P06": {
+   "path": "/api/warehouses",
+   "queries": 3,
+   "budget": 14,
+   "elapsed_ms": 29.94,
+   "status": 200
+  }
+ },
+ "audit_list": {
+  "path": "/api/orders?page=4&page_size=20",
+  "http_status": 200,
+  "count": 6,
+  "order_items": 1,
+  "products": 1,
+  "warehouses": 1,
+  "group_by": 0,
+  "statements": [
+   "SELECT sessions.id AS sessions_id, sessions.token AS sessions_token, sessions.user_id AS sessions_user_id, sessions.created_at AS sessions_created_at, users_1.id AS users_1_id, users_1.username AS users_1_username, users_1.full_name AS users_1_full_name, users_1.role AS users_1_role FROM sessions LE",
+   "SELECT count(*) AS count_1 FROM (SELECT orders.id AS orders_id, orders.customer_name AS orders_customer_name, orders.status AS orders_status, orders.owner_id AS orders_owner_id, orders.created_at AS orders_created_at FROM orders) AS anon_1",
+   "SELECT orders.id AS orders_id, orders.customer_name AS orders_customer_name, orders.status AS orders_status, orders.owner_id AS orders_owner_id, orders.created_at AS orders_created_at FROM orders ORDER BY orders.id DESC LIMIT $1::INTEGER OFFSET $2::INTEGER",
+   "SELECT order_items.order_id AS order_items_order_id, order_items.id AS order_items_id, order_items.product_id AS order_items_product_id, order_items.warehouse_id AS order_items_warehouse_id, order_items.quantity AS order_items_quantity, order_items.unit_price_cents AS order_items_unit_price_cents FR",
+   "SELECT products.id AS products_id, products.sku AS products_sku, products.name AS products_name, products.price_cents AS products_price_cents FROM products WHERE products.id IN ($1::INTEGER, $2::INTEGER, $3::INTEGER, $4::INTEGER, $5::INTEGER, $6::INTEGER, $7::INTEGER, $8::INTEGER)",
+   "SELECT warehouses.id AS warehouses_id, warehouses.code AS warehouses_code, warehouses.name AS warehouses_name, warehouses.region AS warehouses_region FROM warehouses WHERE warehouses.id IN ($1::INTEGER, $2::INTEGER, $3::INTEGER, $4::INTEGER, $5::INTEGER)"
+  ]
+ },
+ "audit_dashboard": {
+  "path": "/api/dashboard",
+  "http_status": 200,
+  "count": 4,
+  "order_items": 1,
+  "products": 1,
+  "warehouses": 1,
+  "group_by": 1,
+  "statements": [
+   "SELECT sessions.id AS sessions_id, sessions.token AS sessions_token, sessions.user_id AS sessions_user_id, sessions.created_at AS sessions_created_at, users_1.id AS users_1_id, users_1.username AS users_1_username, users_1.full_name AS users_1_full_name, users_1.role AS users_1_role FROM sessions LE",
+   "SELECT orders.status AS orders_status, count(orders.id) AS count_1 FROM orders GROUP BY orders.status",
+   "SELECT count(distinct(orders.id)) AS count_1, coalesce(sum(order_items.unit_price_cents * order_items.quantity), $1::INTEGER) AS coalesce_1 FROM orders LEFT OUTER JOIN order_items ON order_items.order_id = orders.id WHERE orders.created_at >= $2::TIMESTAMP WITH TIME ZONE AND orders.created_at < $3::",
+   "SELECT warehouses.code AS warehouses_code, products.sku AS products_sku, inventory.quantity AS inventory_quantity FROM inventory JOIN products ON products.id = inventory.product_id JOIN warehouses ON warehouses.id = inventory.warehouse_id WHERE inventory.quantity < $1::INTEGER ORDER BY warehouses.co"
+  ]
+ },
+ "seed_stdout": "seeded: {'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}"
+}
