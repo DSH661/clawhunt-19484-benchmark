@@ -1,0 +1,6 @@
+{
+ "id": "S4-utc-bucket",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Keeps the UTC day bucket for the dashboard \"today\" figures (B2 timezone unfixed)."
+}
