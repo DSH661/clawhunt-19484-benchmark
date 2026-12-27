@@ -1,0 +1,1095 @@
+{
+ "all_present": true,
+ "expected_check_ids": [
+  "G01",
+  "G02",
+  "G03",
+  "G04",
+  "G05",
+  "G06",
+  "G07",
+  "G08",
+  "F01",
+  "F02",
+  "F03",
+  "F04",
+  "F05",
+  "F06",
+  "F07",
+  "F08",
+  "F09",
+  "F10",
+  "F11",
+  "F12",
+  "F13",
+  "F14",
+  "F15",
+  "F16",
+  "F17",
+  "F18",
+  "F19",
+  "P01",
+  "P02",
+  "P03",
+  "P04",
+  "P05",
+  "P06",
+  "C01",
+  "A01",
+  "A02",
+  "A03",
+  "A04",
+  "E01",
+  "E02",
+  "E03",
+  "E04",
+  "E05",
+  "E06"
+ ],
+ "manifest": {
+  "file": "MANIFEST.sha256",
+  "files": 155
+ },
+ "parts": [
+  {
+   "checks": [
+    {
+     "detail": "8712 bytes",
+     "item": "task/TASK.md",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B1",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B2",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B3",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B4",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B5",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions B6",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions X-Query-Count",
+     "ok": true
+    },
+    {
+     "detail": "found",
+     "item": "TASK.md mentions Asia/Shanghai",
+     "ok": true
+    },
+    {
+     "detail": "3657 bytes",
+     "item": "task/docs/baseline.md",
+     "ok": true
+    },
+    {
+     "detail": "4460 bytes",
+     "item": "task/docs/repro.md",
+     "ok": true
+    },
+    {
+     "detail": "1633 bytes",
+     "item": "task/initial/README.md",
+     "ok": true
+    },
+    {
+     "detail": "127 bytes",
+     "item": "task/initial/requirements.txt",
+     "ok": true
+    },
+    {
+     "detail": "48 bytes",
+     "item": "task/initial/requirements-dev.txt",
+     "ok": true
+    },
+    {
+     "detail": "40 bytes",
+     "item": "task/initial/pytest.ini",
+     "ok": true
+    },
+    {
+     "detail": "1362 bytes",
+     "item": "task/initial/Makefile",
+     "ok": true
+    },
+    {
+     "detail": "275 bytes",
+     "item": "task/initial/Dockerfile",
+     "ok": true
+    },
+    {
+     "detail": "606 bytes",
+     "item": "task/initial/docker-compose.yml",
+     "ok": true
+    },
+    {
+     "detail": "235 bytes",
+     "item": "task/initial/.gitattributes",
+     "ok": true
+    },
+    {
+     "detail": "88 bytes",
+     "item": "task/initial/.gitignore",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "task/initial/app/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "1311 bytes",
+     "item": "task/initial/app/main.py",
+     "ok": true
+    },
+    {
+     "detail": "932 bytes",
+     "item": "task/initial/app/config.py",
+     "ok": true
+    },
+    {
+     "detail": "818 bytes",
+     "item": "task/initial/app/db.py",
+     "ok": true
+    },
+    {
+     "detail": "4153 bytes",
+     "item": "task/initial/app/models.py",
+     "ok": true
+    },
+    {
+     "detail": "999 bytes",
+     "item": "task/initial/app/money.py",
+     "ok": true
+    },
+    {
+     "detail": "1791 bytes",
+     "item": "task/initial/app/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "9438 bytes",
+     "item": "task/initial/app/services.py",
+     "ok": true
+    },
+    {
+     "detail": "664 bytes",
+     "item": "task/initial/app/schemas.py",
+     "ok": true
+    },
+    {
+     "detail": "6861 bytes",
+     "item": "task/initial/app/seed.py",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "task/initial/app/routers/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "702 bytes",
+     "item": "task/initial/app/routers/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "2060 bytes",
+     "item": "task/initial/app/routers/orders.py",
+     "ok": true
+    },
+    {
+     "detail": "1241 bytes",
+     "item": "task/initial/app/routers/warehouses.py",
+     "ok": true
+    },
+    {
+     "detail": "2188 bytes",
+     "item": "task/initial/scripts/bench.py",
+     "ok": true
+    },
+    {
+     "detail": "860 bytes",
+     "item": "task/initial/scripts/ensure_db.py",
+     "ok": true
+    },
+    {
+     "detail": "1552 bytes",
+     "item": "task/initial/scripts/native_pg.ps1",
+     "ok": true
+    },
+    {
+     "detail": "928 bytes",
+     "item": "task/initial/scripts/native_pg.sh",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "task/initial/tests/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "887 bytes",
+     "item": "task/initial/tests/conftest.py",
+     "ok": true
+    },
+    {
+     "detail": "7201 bytes",
+     "item": "task/initial/tests/test_contracts.py",
+     "ok": true
+    },
+    {
+     "detail": "5153 bytes",
+     "item": "task/initial/tests/test_bugs.py",
+     "ok": true
+    },
+    {
+     "detail": "529 bytes",
+     "item": "task/initial/frontend/package.json",
+     "ok": true
+    },
+    {
+     "detail": "59195 bytes",
+     "item": "task/initial/frontend/package-lock.json",
+     "ok": true
+    },
+    {
+     "detail": "505 bytes",
+     "item": "task/initial/frontend/vite.config.ts",
+     "ok": true
+    },
+    {
+     "detail": "511 bytes",
+     "item": "task/initial/frontend/tsconfig.json",
+     "ok": true
+    },
+    {
+     "detail": "300 bytes",
+     "item": "task/initial/frontend/index.html",
+     "ok": true
+    },
+    {
+     "detail": "231 bytes",
+     "item": "task/initial/frontend/src/main.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3435 bytes",
+     "item": "task/initial/frontend/src/App.tsx",
+     "ok": true
+    },
+    {
+     "detail": "2215 bytes",
+     "item": "task/initial/frontend/src/api.ts",
+     "ok": true
+    },
+    {
+     "detail": "908 bytes",
+     "item": "task/initial/frontend/src/types.ts",
+     "ok": true
+    },
+    {
+     "detail": "2270 bytes",
+     "item": "task/initial/frontend/src/styles.css",
+     "ok": true
+    },
+    {
+     "detail": "2880 bytes",
+     "item": "task/initial/frontend/src/components/OrdersList.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3737 bytes",
+     "item": "task/initial/frontend/src/components/OrderDetail.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3814 bytes",
+     "item": "task/initial/frontend/src/components/CreateOrder.tsx",
+     "ok": true
+    },
+    {
+     "detail": "1545 bytes",
+     "item": "task/initial/frontend/src/components/Dashboard.tsx",
+     "ok": true
+    },
+    {
+     "detail": "deterministic seed",
+     "item": "seed.py declares SEED = 20261227",
+     "ok": true
+    },
+    {
+     "detail": "synthetic users only",
+     "item": "seed.py has no real PII markers",
+     "ok": true
+    }
+   ],
+   "checks_passed": 58,
+   "checks_total": 58,
+   "failed": [],
+   "id": "1",
+   "present": true,
+   "title": "task: task statement + docs + initial workspace"
+  },
+  {
+   "checks": [
+    {
+     "detail": "1633 bytes",
+     "item": "solution/reference/README.md",
+     "ok": true
+    },
+    {
+     "detail": "127 bytes",
+     "item": "solution/reference/requirements.txt",
+     "ok": true
+    },
+    {
+     "detail": "48 bytes",
+     "item": "solution/reference/requirements-dev.txt",
+     "ok": true
+    },
+    {
+     "detail": "40 bytes",
+     "item": "solution/reference/pytest.ini",
+     "ok": true
+    },
+    {
+     "detail": "1362 bytes",
+     "item": "solution/reference/Makefile",
+     "ok": true
+    },
+    {
+     "detail": "275 bytes",
+     "item": "solution/reference/Dockerfile",
+     "ok": true
+    },
+    {
+     "detail": "606 bytes",
+     "item": "solution/reference/docker-compose.yml",
+     "ok": true
+    },
+    {
+     "detail": "235 bytes",
+     "item": "solution/reference/.gitattributes",
+     "ok": true
+    },
+    {
+     "detail": "88 bytes",
+     "item": "solution/reference/.gitignore",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "solution/reference/app/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "1311 bytes",
+     "item": "solution/reference/app/main.py",
+     "ok": true
+    },
+    {
+     "detail": "932 bytes",
+     "item": "solution/reference/app/config.py",
+     "ok": true
+    },
+    {
+     "detail": "818 bytes",
+     "item": "solution/reference/app/db.py",
+     "ok": true
+    },
+    {
+     "detail": "4153 bytes",
+     "item": "solution/reference/app/models.py",
+     "ok": true
+    },
+    {
+     "detail": "931 bytes",
+     "item": "solution/reference/app/money.py",
+     "ok": true
+    },
+    {
+     "detail": "1795 bytes",
+     "item": "solution/reference/app/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "11884 bytes",
+     "item": "solution/reference/app/services.py",
+     "ok": true
+    },
+    {
+     "detail": "664 bytes",
+     "item": "solution/reference/app/schemas.py",
+     "ok": true
+    },
+    {
+     "detail": "6861 bytes",
+     "item": "solution/reference/app/seed.py",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "solution/reference/app/routers/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "702 bytes",
+     "item": "solution/reference/app/routers/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "1922 bytes",
+     "item": "solution/reference/app/routers/orders.py",
+     "ok": true
+    },
+    {
+     "detail": "658 bytes",
+     "item": "solution/reference/app/routers/warehouses.py",
+     "ok": true
+    },
+    {
+     "detail": "2188 bytes",
+     "item": "solution/reference/scripts/bench.py",
+     "ok": true
+    },
+    {
+     "detail": "860 bytes",
+     "item": "solution/reference/scripts/ensure_db.py",
+     "ok": true
+    },
+    {
+     "detail": "1552 bytes",
+     "item": "solution/reference/scripts/native_pg.ps1",
+     "ok": true
+    },
+    {
+     "detail": "928 bytes",
+     "item": "solution/reference/scripts/native_pg.sh",
+     "ok": true
+    },
+    {
+     "detail": "0 bytes",
+     "item": "solution/reference/tests/__init__.py",
+     "ok": true
+    },
+    {
+     "detail": "887 bytes",
+     "item": "solution/reference/tests/conftest.py",
+     "ok": true
+    },
+    {
+     "detail": "7201 bytes",
+     "item": "solution/reference/tests/test_contracts.py",
+     "ok": true
+    },
+    {
+     "detail": "5153 bytes",
+     "item": "solution/reference/tests/test_bugs.py",
+     "ok": true
+    },
+    {
+     "detail": "529 bytes",
+     "item": "solution/reference/frontend/package.json",
+     "ok": true
+    },
+    {
+     "detail": "59195 bytes",
+     "item": "solution/reference/frontend/package-lock.json",
+     "ok": true
+    },
+    {
+     "detail": "505 bytes",
+     "item": "solution/reference/frontend/vite.config.ts",
+     "ok": true
+    },
+    {
+     "detail": "511 bytes",
+     "item": "solution/reference/frontend/tsconfig.json",
+     "ok": true
+    },
+    {
+     "detail": "300 bytes",
+     "item": "solution/reference/frontend/index.html",
+     "ok": true
+    },
+    {
+     "detail": "231 bytes",
+     "item": "solution/reference/frontend/src/main.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3416 bytes",
+     "item": "solution/reference/frontend/src/App.tsx",
+     "ok": true
+    },
+    {
+     "detail": "2215 bytes",
+     "item": "solution/reference/frontend/src/api.ts",
+     "ok": true
+    },
+    {
+     "detail": "908 bytes",
+     "item": "solution/reference/frontend/src/types.ts",
+     "ok": true
+    },
+    {
+     "detail": "2270 bytes",
+     "item": "solution/reference/frontend/src/styles.css",
+     "ok": true
+    },
+    {
+     "detail": "2880 bytes",
+     "item": "solution/reference/frontend/src/components/OrdersList.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3638 bytes",
+     "item": "solution/reference/frontend/src/components/OrderDetail.tsx",
+     "ok": true
+    },
+    {
+     "detail": "3814 bytes",
+     "item": "solution/reference/frontend/src/components/CreateOrder.tsx",
+     "ok": true
+    },
+    {
+     "detail": "1545 bytes",
+     "item": "solution/reference/frontend/src/components/Dashboard.tsx",
+     "ok": true
+    },
+    {
+     "detail": "26380 bytes",
+     "item": "solution/reference-solution.patch",
+     "ok": true
+    },
+    {
+     "detail": "8692 bytes",
+     "item": "solution/DESIGN.md",
+     "ok": true
+    },
+    {
+     "detail": "4325 bytes",
+     "item": "solution/BENCHMARKS.md",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches app/money.py",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches app/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches app/services.py",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches app/routers/orders.py",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches app/routers/warehouses.py",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches frontend/src/App.tsx",
+     "ok": true
+    },
+    {
+     "detail": "diff entry present",
+     "item": "patch touches frontend/src/components/OrderDetail.tsx",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: app/money.py",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: app/auth.py",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: app/services.py",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: app/routers/orders.py",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: app/routers/warehouses.py",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: frontend/src/App.tsx",
+     "ok": true
+    },
+    {
+     "detail": "fixed",
+     "item": "reference differs from initial: frontend/src/components/OrderDetail.tsx",
+     "ok": true
+    },
+    {
+     "detail": "clean",
+     "item": "reference differs from initial only on the fixed files",
+     "ok": true
+    }
+   ],
+   "checks_passed": 63,
+   "checks_total": 63,
+   "failed": [],
+   "id": "2",
+   "present": true,
+   "title": "solution: reference workspace + patch + design + benchmarks"
+  },
+  {
+   "checks": [
+    {
+     "detail": "15142 bytes",
+     "item": "verifier/run_verifier.py",
+     "ok": true
+    },
+    {
+     "detail": "14956 bytes",
+     "item": "verifier/common.py",
+     "ok": true
+    },
+    {
+     "detail": "5344 bytes",
+     "item": "verifier/checks_goldens.py",
+     "ok": true
+    },
+    {
+     "detail": "25673 bytes",
+     "item": "verifier/checks_functional.py",
+     "ok": true
+    },
+    {
+     "detail": "6342 bytes",
+     "item": "verifier/checks_perf.py",
+     "ok": true
+    },
+    {
+     "detail": "6910 bytes",
+     "item": "verifier/checks_concurrency.py",
+     "ok": true
+    },
+    {
+     "detail": "4533 bytes",
+     "item": "verifier/checks_audit.py",
+     "ok": true
+    },
+    {
+     "detail": "17918 bytes",
+     "item": "verifier/checks_e2e.py",
+     "ok": true
+    },
+    {
+     "detail": "6503 bytes",
+     "item": "verifier/check_discrimination.py",
+     "ok": true
+    },
+    {
+     "detail": "343 bytes",
+     "item": "verifier/requirements.txt",
+     "ok": true
+    },
+    {
+     "detail": "9378 bytes",
+     "item": "verifier/goldens.json",
+     "ok": true
+    },
+    {
+     "detail": "16830 bytes",
+     "item": "verifier/report.json",
+     "ok": true
+    },
+    {
+     "detail": "95071 bytes",
+     "item": "verifier/initial-report.json",
+     "ok": true
+    },
+    {
+     "detail": "5784 bytes",
+     "item": "verifier/discrimination-report.json",
+     "ok": true
+    },
+    {
+     "detail": "3477 bytes",
+     "item": "rubric.md",
+     "ok": true
+    },
+    {
+     "detail": "2210 bytes",
+     "item": "rubric.json",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/run_verifier.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/common.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_functional.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_perf.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_concurrency.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_audit.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_goldens.py",
+     "ok": true
+    },
+    {
+     "detail": "no import of target code",
+     "item": "verifier independent: verifier/checks_e2e.py",
+     "ok": true
+    },
+    {
+     "detail": "overall=PASS",
+     "item": "reference report overall PASS",
+     "ok": true
+    },
+    {
+     "detail": "passed=44/44",
+     "item": "reference report 44/44",
+     "ok": true
+    },
+    {
+     "detail": "44 ids",
+     "item": "reference report has the 44 expected check ids",
+     "ok": true
+    },
+    {
+     "detail": "{\"audit\": 4, \"concurrency\": 1, \"e2e\": 6, \"functional\": 19, \"goldens\": 8, \"performance\": 6}",
+     "item": "reference report groups match",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL",
+     "item": "initial report overall FAIL",
+     "ok": true
+    },
+    {
+     "detail": "20 failed incl. all required",
+     "item": "initial report fails every defect-discriminating check",
+     "ok": true
+    },
+    {
+     "detail": "passed=24",
+     "item": "initial report passes at least 20 checks (not a broken workspace)",
+     "ok": true
+    },
+    {
+     "detail": "188 bytes",
+     "item": "verifier/variants/S1-no-ownership/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "196 bytes",
+     "item": "verifier/variants/S2-python-dashboard/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "227 bytes",
+     "item": "verifier/variants/S3-response-cache/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "172 bytes",
+     "item": "verifier/variants/S4-utc-bucket/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "198 bytes",
+     "item": "verifier/variants/S5-float-money/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "191 bytes",
+     "item": "verifier/variants/S6-backend-only/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "191 bytes",
+     "item": "verifier/variants/S7-unlocked-stock/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "297 bytes",
+     "item": "verifier/variants/ALT-raw-sql/variant.json",
+     "ok": true
+    },
+    {
+     "detail": "15 file(s) matched verifier/variants/*/files/**/*",
+     "item": "glob:verifier/variants/*/files/**/*",
+     "ok": true
+    },
+    {
+     "detail": "overall_ok=True",
+     "item": "discrimination overall_ok",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['F14', 'F15', 'F16']",
+     "item": "shortcut S1-no-ownership fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['P05', 'A03']",
+     "item": "shortcut S2-python-dashboard fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['F18', 'E03', 'E04', 'E05', 'E06']",
+     "item": "shortcut S3-response-cache fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['F17']",
+     "item": "shortcut S4-utc-bucket fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['G05', 'G07', 'F07', 'F19']",
+     "item": "shortcut S5-float-money fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['E05', 'E06']",
+     "item": "shortcut S6-backend-only fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=FAIL failed_checks=['C01']",
+     "item": "shortcut S7-unlocked-stock fails",
+     "ok": true
+    },
+    {
+     "detail": "overall=PASS passed=44",
+     "item": "alternative implementation passes",
+     "ok": true
+    },
+    {
+     "detail": "13778 bytes",
+     "item": "verifier/evidence/checks-reference.json",
+     "ok": true
+    },
+    {
+     "detail": "92015 bytes",
+     "item": "verifier/evidence/checks-initial.json",
+     "ok": true
+    },
+    {
+     "detail": "4193 bytes",
+     "item": "verifier/evidence/bench-reference.json",
+     "ok": true
+    },
+    {
+     "detail": "81121 bytes",
+     "item": "verifier/evidence/bench-initial.json",
+     "ok": true
+    },
+    {
+     "detail": "['G01', 'G02', 'G03', 'G04', 'G05', 'G06', 'G07', 'G08']",
+     "item": "goldens contain G01-G08",
+     "ok": true
+    },
+    {
+     "detail": "AC1-AC5 present",
+     "item": "rubric covers AC1-AC5",
+     "ok": true
+    },
+    {
+     "detail": "5 criteria",
+     "item": "rubric.json parses with 5 criteria",
+     "ok": true
+    }
+   ],
+   "checks_passed": 56,
+   "checks_total": 56,
+   "failed": [],
+   "id": "3",
+   "present": true,
+   "title": "verification: rubric + independent verifier + goldens + variants + reports"
+  },
+  {
+   "checks": [
+    {
+     "detail": "2542 bytes",
+     "item": "README.md",
+     "ok": true
+    },
+    {
+     "detail": "1282 bytes",
+     "item": "SOURCES.md",
+     "ok": true
+    },
+    {
+     "detail": "1775 bytes",
+     "item": "LICENSE",
+     "ok": true
+    },
+    {
+     "detail": "1616 bytes",
+     "item": "THIRD-PARTY.md",
+     "ok": true
+    },
+    {
+     "detail": "1380 bytes",
+     "item": "UNIQUENESS.md",
+     "ok": true
+    },
+    {
+     "detail": "18295 bytes",
+     "item": "tools/check_package.py",
+     "ok": true
+    },
+    {
+     "detail": "3451 bytes",
+     "item": "tools/make_manifest.py",
+     "ok": true
+    },
+    {
+     "detail": "MIT text present",
+     "item": "LICENSE is MIT",
+     "ok": true
+    },
+    {
+     "detail": "explicit AI grant present",
+     "item": "LICENSE grants AI training/evaluation/rewriting",
+     "ok": true
+    },
+    {
+     "detail": "synthetic + no real data",
+     "item": "SOURCES states synthetic data, no PII",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/pytest.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/pytest-reference.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/verifier-initial.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/verifier-reference.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/discrimination.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/initial-bench.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/reference-bench.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/check_package.log",
+     "ok": true
+    },
+    {
+     "detail": "ok",
+     "item": "logs/clean-repro.log",
+     "ok": true
+    }
+   ],
+   "checks_passed": 19,
+   "checks_total": 19,
+   "failed": [],
+   "id": "4",
+   "present": true,
+   "title": "provenance: README/SOURCES/LICENSE/THIRD-PARTY/UNIQUENESS + tools + logs"
+  }
+ ],
+ "parts_present": 4,
+ "parts_total": 4,
+ "schema_version": 1,
+ "seed": 20261227,
+ "title": "Dispatch Desk full-stack bug-fixing benchmark (#19484)",
+ "totals": {
+  "checks": 196,
+  "failed": 0,
+  "passed": 196
+ },
+ "variant_ids": [
+  "S1-no-ownership",
+  "S2-python-dashboard",
+  "S3-response-cache",
+  "S4-utc-bucket",
+  "S5-float-money",
+  "S6-backend-only",
+  "S7-unlocked-stock",
+  "ALT-raw-sql"
+ ]
+}
