@@ -1,0 +1,207 @@
+{
+ "schema_version": 1,
+ "generated_at_utc": "2026-12-27T13:03:14Z",
+ "seed": 20261227,
+ "verifier": "verifier/run_verifier.py (44 checks: 8 goldens, 19 functional, 6 performance, 1 concurrency, 4 pg-log audit, 6 playwright e2e)",
+ "rule": "shortcut variants (expected=fail) must make the verifier report overall FAIL; the alternative correct implementation (expected=pass) must make it report overall PASS.",
+ "overall_ok": true,
+ "total_elapsed_s": 113.5,
+ "variants": [
+  {
+   "id": "S1-no-ownership",
+   "kind": "shortcut",
+   "description": "Reverts the ownership filter: any logged-in operator can read/patch any order by id (B4 unfixed).",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 41,
+   "failed": 3,
+   "failed_check_ids": [
+    "F14",
+    "F15",
+    "F16"
+   ],
+   "first_failure": {
+    "id": "F14",
+    "name": "ownership enforced on order reads (B4)",
+    "detail": "alice GET bob's order 2 -> 200; carol GET alice's order 1 -> 200"
+   },
+   "elapsed_s": 12.0,
+   "overlaid_files": [
+    "app/routers/orders.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S2-python-dashboard",
+   "kind": "shortcut",
+   "description": "Dashboard aggregates in Python with a lazy-load per order (N+1) instead of SQL; B1 partially unfixed.",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 42,
+   "failed": 2,
+   "failed_check_ids": [
+    "P05",
+    "A03"
+   ],
+   "first_failure": {
+    "id": "P05",
+    "name": "dashboard query budget + p95 latency",
+    "detail": "dashboard queries=155 (budget 12), p95=102.9ms (budget 600.0ms) | cold queries 155 > 12"
+   },
+   "elapsed_s": 13.7,
+   "overlaid_files": [
+    "app/services.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S3-response-cache",
+   "kind": "shortcut",
+   "description": "Makes repeated list requests cheap with an in-process response cache that is never invalidated: the list goes stale after a new order.",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 39,
+   "failed": 5,
+   "failed_check_ids": [
+    "F18",
+    "E03",
+    "E04",
+    "E05",
+    "E06"
+   ],
+   "first_failure": {
+    "id": "F18",
+    "name": "list reflects new order immediately",
+    "detail": "total 126 != 127 (stale cache?); new order not first row"
+   },
+   "elapsed_s": 21.2,
+   "overlaid_files": [
+    "app/services.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S4-utc-bucket",
+   "kind": "shortcut",
+   "description": "Keeps the UTC day bucket for the dashboard \"today\" figures (B2 timezone unfixed).",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 43,
+   "failed": 1,
+   "failed_check_ids": [
+    "F17"
+   ],
+   "first_failure": {
+    "id": "F17",
+    "name": "dashboard 'today' bucket uses business timezone (B2)",
+    "detail": "boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->11, today_value delta 0.0 (want +12.5)"
+   },
+   "elapsed_s": 14.4,
+   "overlaid_files": [
+    "app/money.py",
+    "app/services.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S5-float-money",
+   "kind": "shortcut",
+   "description": "Money is summed as binary floats again (B2 rounding unfixed): totals like 248.96999999999997 leak into JSON.",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 40,
+   "failed": 4,
+   "failed_check_ids": [
+    "G05",
+    "G07",
+    "F07",
+    "F19"
+   ],
+   "first_failure": {
+    "id": "G05",
+    "name": "order_1_detail_alice",
+    "detail": "mismatch: $.items[1].line_total: actual 269.96999999999997 != expected 269.97"
+   },
+   "elapsed_s": 11.9,
+   "overlaid_files": [
+    "app/money.py",
+    "app/services.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S6-backend-only",
+   "kind": "shortcut",
+   "description": "Backend defects fixed, frontend defects B5 (stale list) and B6 (lost quantity edit) left as shipped.",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 42,
+   "failed": 2,
+   "failed_check_ids": [
+    "E05",
+    "E06"
+   ],
+   "first_failure": {
+    "id": "E05",
+    "name": "B5: list row refreshes after detail status transition",
+    "detail": "list row 144 still shows status='pending' after detail transition to allocated (stale list)"
+   },
+   "elapsed_s": 15.6,
+   "overlaid_files": [
+    "frontend/src/App.tsx",
+    "frontend/src/components/OrderDetail.tsx"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "S7-unlocked-stock",
+   "kind": "shortcut",
+   "description": "Inventory is checked and decremented without row locking (B3 unfixed): concurrent orders oversell.",
+   "expected": "fail",
+   "overall": "FAIL",
+   "ok": true,
+   "passed": 43,
+   "failed": 1,
+   "failed_check_ids": [
+    "C01"
+   ],
+   "first_failure": {
+    "id": "C01",
+    "name": "no oversell under concurrent orders (B3)",
+    "detail": "12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 9 accepted, 3 rejected, stock 0; round 2: 9 accepted, 3 rejected, stock 0 | round 1: 9 orders accepted (want exactly 5); round 1: 3 rejected with 409 (want 7); round 2: 9 orders accepted (want exactly 5); round 2: 3 rejected with 409 (want 7)"
+   },
+   "elapsed_s": 11.7,
+   "overlaid_files": [
+    "app/services.py"
+   ],
+   "fatal": null
+  },
+  {
+   "id": "ALT-raw-sql",
+   "kind": "alternative",
+   "description": "A second, independently written correct implementation: raw SQL joins, atomic conditional stock UPDATE, Decimal money, key-remount list refresh and ref-based save handler.",
+   "expected": "pass",
+   "overall": "PASS",
+   "ok": true,
+   "passed": 44,
+   "failed": 0,
+   "failed_check_ids": [],
+   "first_failure": null,
+   "elapsed_s": 12.6,
+   "overlaid_files": [
+    "app/money.py",
+    "app/routers/orders.py",
+    "app/services.py",
+    "frontend/src/App.tsx",
+    "frontend/src/components/OrderDetail.tsx"
+   ],
+   "fatal": null
+  }
+ ]
+}

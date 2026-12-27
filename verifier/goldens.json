@@ -1,0 +1,468 @@
+{
+ "G01": {
+  "as": null,
+  "body": {
+   "status": "ok"
+  },
+  "method": "GET",
+  "name": "health",
+  "path": "/api/health",
+  "status": 200
+ },
+ "G02": {
+  "as": null,
+  "body": {
+   "detail": "bad credentials"
+  },
+  "method": "POST",
+  "name": "login_bad_password",
+  "path": "/api/auth/login",
+  "status": 401
+ },
+ "G03": {
+  "as": "alice",
+  "body": {
+   "orders": [
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 6",
+     "id": 126,
+     "items": [
+      {
+       "id": 291,
+       "line_total": 19.47,
+       "product_id": 5,
+       "product_name": "Safety Gloves",
+       "quantity": 3,
+       "sku": "SKU-1005",
+       "unit_price_cents": 649,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 19.47,
+     "total_cents": 1947
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 5",
+     "id": 125,
+     "items": [
+      {
+       "id": 290,
+       "line_total": 12.5,
+       "product_id": 1,
+       "product_name": "Screwdriver Set",
+       "quantity": 1,
+       "sku": "SKU-1001",
+       "unit_price_cents": 1250,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 12.5,
+     "total_cents": 1250
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 4",
+     "id": 124,
+     "items": [
+      {
+       "id": 289,
+       "line_total": 179.98,
+       "product_id": 2,
+       "product_name": "Cordless Drill",
+       "quantity": 2,
+       "sku": "SKU-1002",
+       "unit_price_cents": 8999,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "pending",
+     "total": 179.98,
+     "total_cents": 17998
+    }
+   ],
+   "page": 1,
+   "page_size": 3,
+   "total": 126
+  },
+  "method": "GET",
+  "name": "orders_page1_size3",
+  "path": "/api/orders?page=1&page_size=3",
+  "status": 200
+ },
+ "G04": {
+  "as": "alice",
+  "body": {
+   "orders": [
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 6",
+     "id": 126,
+     "items": [
+      {
+       "id": 291,
+       "line_total": 19.47,
+       "product_id": 5,
+       "product_name": "Safety Gloves",
+       "quantity": 3,
+       "sku": "SKU-1005",
+       "unit_price_cents": 649,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 19.47,
+     "total_cents": 1947
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 5",
+     "id": 125,
+     "items": [
+      {
+       "id": 290,
+       "line_total": 12.5,
+       "product_id": 1,
+       "product_name": "Screwdriver Set",
+       "quantity": 1,
+       "sku": "SKU-1001",
+       "unit_price_cents": 1250,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 12.5,
+     "total_cents": 1250
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Today Customer 2",
+     "id": 122,
+     "items": [
+      {
+       "id": 287,
+       "line_total": 12.5,
+       "product_id": 1,
+       "product_name": "Screwdriver Set",
+       "quantity": 1,
+       "sku": "SKU-1001",
+       "unit_price_cents": 1250,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 12.5,
+     "total_cents": 1250
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Dunder Mifflin #119",
+     "id": 119,
+     "items": [
+      {
+       "id": 280,
+       "line_total": 12.5,
+       "product_id": 1,
+       "product_name": "Screwdriver Set",
+       "quantity": 1,
+       "sku": "SKU-1001",
+       "unit_price_cents": 1250,
+       "warehouse_code": "WH-CENTRAL",
+       "warehouse_id": 3
+      },
+      {
+       "id": 281,
+       "line_total": 50.0,
+       "product_id": 1,
+       "product_name": "Screwdriver Set",
+       "quantity": 4,
+       "sku": "SKU-1001",
+       "unit_price_cents": 1250,
+       "warehouse_code": "WH-WEST",
+       "warehouse_id": 2
+      },
+      {
+       "id": 282,
+       "line_total": 275.96,
+       "product_id": 6,
+       "product_name": "Hand Truck",
+       "quantity": 4,
+       "sku": "SKU-1006",
+       "unit_price_cents": 6899,
+       "warehouse_code": "WH-SOUTH",
+       "warehouse_id": 5
+      },
+      {
+       "id": 283,
+       "line_total": 8.99,
+       "product_id": 4,
+       "product_name": "Packing Tape 6-Pack",
+       "quantity": 1,
+       "sku": "SKU-1004",
+       "unit_price_cents": 899,
+       "warehouse_code": "WH-EAST",
+       "warehouse_id": 1
+      }
+     ],
+     "status": "shipped",
+     "total": 347.45,
+     "total_cents": 34745
+    },
+    {
+     "created_at": "<ts>",
+     "customer_name": "Umbrella Supplies #117",
+     "id": 117,
+     "items": [
+      {
+       "id": 276,
+       "line_total": 43.98,
+       "product_id": 7,
+       "product_name": "LED Work Light",
+       "quantity": 2,
+       "sku": "SKU-1007",
+       "unit_price_cents": 2199,
+       "warehouse_code": "WH-NORTH",
+       "warehouse_id": 4
+      },
+      {
+       "id": 277,
+       "line_total": 344.95,
+       "product_id": 6,
+       "product_name": "Hand Truck",
+       "quantity": 5,
+       "sku": "SKU-1006",
+       "unit_price_cents": 6899,
+       "warehouse_code": "WH-SOUTH",
+       "warehouse_id": 5
+      }
+     ],
+     "status": "shipped",
+     "total": 388.93,
+     "total_cents": 38893
+    }
+   ],
+   "page": 1,
+   "page_size": 5,
+   "total": 24
+  },
+  "method": "GET",
+  "name": "orders_shipped_size5",
+  "path": "/api/orders?status=shipped&page=1&page_size=5",
+  "status": 200
+ },
+ "G05": {
+  "as": "alice",
+  "body": {
+   "created_at": "<ts>",
+   "customer_name": "Vandelay Imports #001",
+   "id": 1,
+   "items": [
+    {
+     "id": 1,
+     "line_total": 19.47,
+     "product_id": 5,
+     "product_name": "Safety Gloves",
+     "quantity": 3,
+     "sku": "SKU-1005",
+     "unit_price_cents": 649,
+     "warehouse_code": "WH-NORTH",
+     "warehouse_id": 4
+    },
+    {
+     "id": 2,
+     "line_total": 269.97,
+     "product_id": 2,
+     "product_name": "Cordless Drill",
+     "quantity": 3,
+     "sku": "SKU-1002",
+     "unit_price_cents": 8999,
+     "warehouse_code": "WH-WEST",
+     "warehouse_id": 2
+    }
+   ],
+   "status": "shipped",
+   "total": 289.44,
+   "total_cents": 28944
+  },
+  "method": "GET",
+  "name": "order_1_detail_alice",
+  "path": "/api/orders/1",
+  "status": 200
+ },
+ "G06": {
+  "as": "bob",
+  "body": {
+   "created_at": "<ts>",
+   "customer_name": "Wayne Hardware #002",
+   "id": 2,
+   "items": [
+    {
+     "id": 3,
+     "line_total": 25.96,
+     "product_id": 5,
+     "product_name": "Safety Gloves",
+     "quantity": 4,
+     "sku": "SKU-1005",
+     "unit_price_cents": 649,
+     "warehouse_code": "WH-WEST",
+     "warehouse_id": 2
+    }
+   ],
+   "status": "shipped",
+   "total": 25.96,
+   "total_cents": 2596
+  },
+  "method": "GET",
+  "name": "order_2_detail_bob",
+  "path": "/api/orders/2",
+  "status": 200
+ },
+ "G07": {
+  "as": "alice",
+  "body": {
+   "low_stock": [
+    {
+     "quantity": 8,
+     "sku": "SKU-1003",
+     "warehouse_code": "WH-CENTRAL"
+    },
+    {
+     "quantity": 3,
+     "sku": "SKU-1008",
+     "warehouse_code": "WH-CENTRAL"
+    },
+    {
+     "quantity": 7,
+     "sku": "SKU-1002",
+     "warehouse_code": "WH-EAST"
+    },
+    {
+     "quantity": 6,
+     "sku": "SKU-1003",
+     "warehouse_code": "WH-EAST"
+    },
+    {
+     "quantity": 2,
+     "sku": "SKU-1008",
+     "warehouse_code": "WH-EAST"
+    },
+    {
+     "quantity": 6,
+     "sku": "SKU-1006",
+     "warehouse_code": "WH-SOUTH"
+    },
+    {
+     "quantity": 5,
+     "sku": "SKU-1008",
+     "warehouse_code": "WH-SOUTH"
+    },
+    {
+     "quantity": 9,
+     "sku": "SKU-1001",
+     "warehouse_code": "WH-WEST"
+    },
+    {
+     "quantity": 5,
+     "sku": "SKU-1002",
+     "warehouse_code": "WH-WEST"
+    },
+    {
+     "quantity": 4,
+     "sku": "SKU-1006",
+     "warehouse_code": "WH-WEST"
+    }
+   ],
+   "orders_by_status": {
+    "allocated": 20,
+    "cancelled": 7,
+    "delivered": 50,
+    "pending": 25,
+    "shipped": 24
+   },
+   "orders_total": 126,
+   "today_orders": 6,
+   "today_value": 650.42
+  },
+  "method": "GET",
+  "name": "dashboard",
+  "path": "/api/dashboard",
+  "status": 200
+ },
+ "G08": {
+  "as": "alice",
+  "body": {
+   "warehouses": [
+    {
+     "code": "WH-EAST",
+     "id": 1,
+     "name": "East Coast Hub",
+     "region": "east",
+     "stock": {
+      "SKU-1001": 12,
+      "SKU-1002": 7,
+      "SKU-1003": 6,
+      "SKU-1004": 40,
+      "SKU-1008": 2
+     }
+    },
+    {
+     "code": "WH-WEST",
+     "id": 2,
+     "name": "West Coast Hub",
+     "region": "west",
+     "stock": {
+      "SKU-1001": 9,
+      "SKU-1002": 5,
+      "SKU-1005": 25,
+      "SKU-1006": 4
+     }
+    },
+    {
+     "code": "WH-CENTRAL",
+     "id": 3,
+     "name": "Central Depot",
+     "region": "central",
+     "stock": {
+      "SKU-1003": 8,
+      "SKU-1007": 15,
+      "SKU-1008": 3
+     }
+    },
+    {
+     "code": "WH-NORTH",
+     "id": 4,
+     "name": "North Fulfilment",
+     "region": "north",
+     "stock": {
+      "SKU-1004": 30,
+      "SKU-1005": 18
+     }
+    },
+    {
+     "code": "WH-SOUTH",
+     "id": 5,
+     "name": "South Fulfilment",
+     "region": "south",
+     "stock": {
+      "SKU-1006": 6,
+      "SKU-1007": 12,
+      "SKU-1008": 5
+     }
+    }
+   ]
+  },
+  "method": "GET",
+  "name": "warehouses",
+  "path": "/api/warehouses",
+  "status": 200
+ }
+}

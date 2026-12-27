@@ -1,0 +1,6 @@
+# Independent verifier dependencies (Python 3.12, Windows/Linux)
+psycopg[binary]==3.2.3
+playwright>=1.45
+# The verifier also needs a Chromium build for Playwright (checks_e2e.py auto-discovers
+# an installed chromium-*/chrome-win64/chrome.exe under ~/AppData/Local/ms-playwright or
+# ~/.cache/ms-playwright; override with $VERIFIER_CHROMIUM).
