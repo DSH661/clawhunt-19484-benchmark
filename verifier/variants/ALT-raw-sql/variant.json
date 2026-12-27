@@ -1,0 +1,7 @@
+{
+ "id": "ALT-raw-sql",
+ "kind": "alternative",
+ "expected": "pass",
+ "description": "A second, independently written correct implementation: raw SQL joins, atomic conditional stock UPDATE, Decimal money, key-remount list refresh and ref-based save handler.",
+ "files_written_by_builder": false
+}
