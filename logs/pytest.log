@@ -1,0 +1,175 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: C:\Users\17893\AppData\Local\Temp\opencode\build\19484\pkg\task\initial
+configfile: pytest.ini
+plugins: anyio-4.16.0, django-4.14.0
+collected 25 items
+
+tests\test_bugs.py F.FFFFFF                                              [ 32%]
+tests\test_contracts.py .................                                [100%]
+
+================================== FAILURES ===================================
+________________________ test_b2_money_rounding_exact _________________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b2_money_rounding_exact(client):
+        """B2: 0.1 + 0.2 style float totals leak rounding noise into the API."""
+        total = money.order_total([(10, 1), (20, 1)])  # $0.10 + $0.20
+>       assert total == 0.3, f"expected exactly 0.3, got {total!r}"
+E       AssertionError: expected exactly 0.3, got 0.30000000000000004
+E       assert 0.30000000000000004 == 0.3
+
+tests\test_bugs.py:34: AssertionError
+---------------------------- Captured stdout setup ----------------------------
+seeded: {'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}
+______________________ test_b2_api_total_no_float_noise _______________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b2_api_total_no_float_noise(client):
+        token = login(client)
+        r = client.post(
+            "/api/orders",
+            json={"customer_name": "B2 Co", "lines": [
+                {"product_id": 6, "warehouse_id": 2, "quantity": 1},
+                {"product_id": 2, "warehouse_id": 1, "quantity": 2},
+            ]},
+            headers={"Authorization": f"Bearer {token}"},
+        )
+        assert r.status_code == 200, r.text
+        body = r.json()
+        # 68.99 + 2*89.99 = 248.97 exactly; float arithmetic yields 248.96999999999997
+>       assert body["total"] == 248.97, f"expected 248.97, got {body['total']!r}"
+E       AssertionError: expected 248.97, got 248.96999999999997
+E       assert 248.96999999999997 == 248.97
+
+tests\test_bugs.py:55: AssertionError
+____________ test_b2_dashboard_today_bucket_uses_business_timezone ____________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b2_dashboard_today_bucket_uses_business_timezone(client):
+        """B2 (timezone): an order created 00:01 Asia/Shanghai is 'today'."""
+        from datetime import datetime, timedelta, timezone
+        from zoneinfo import ZoneInfo
+    
+        from app.db import SessionLocal
+        from app.models import Order, OrderItem
+    
+        tz = ZoneInfo("Asia/Shanghai")
+        now_cst = datetime.now(tz)
+        start_cst = now_cst.replace(hour=0, minute=0, second=0, microsecond=0)
+        created_local = start_cst + timedelta(minutes=1)
+        if created_local > now_cst:
+            created_local = start_cst
+        token = login(client)
+        headers = {"Authorization": f"Bearer {token}"}
+        before = client.get("/api/dashboard", headers=headers).json()
+        db = SessionLocal()
+        try:
+            order = Order(
+                customer_name="TZ Boundary Order",
+                owner_id=1,
+                status="pending",
+                created_at=created_local.astimezone(timezone.utc),
+            )
+            db.add(order)
+            db.flush()
+            db.add(OrderItem(order_id=order.id, product_id=1, warehouse_id=1,
+                             quantity=1, unit_price_cents=1250))
+            db.commit()
+        finally:
+            db.close()
+        after = client.get("/api/dashboard", headers=headers).json()
+>       assert after["today_orders"] == before["today_orders"] + 1, (
+            f"order at 00:01 Asia/Shanghai must count as today: before={before['today_orders']} after={after['today_orders']}"
+        )
+E       AssertionError: order at 00:01 Asia/Shanghai must count as today: before=7 after=7
+E       assert 7 == (7 + 1)
+
+tests\test_bugs.py:92: AssertionError
+____________________ test_b4_cannot_read_other_users_order ____________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b4_cannot_read_other_users_order(client):
+        """B4: order-scoped endpoints must enforce ownership."""
+        token_alice = login(client, "alice")
+        token_bob = login(client, "bob")
+        r = client.post(
+            "/api/orders",
+            json={"customer_name": "B4 Co", "lines": [{"product_id": 1, "warehouse_id": 1, "quantity": 1}]},
+            headers={"Authorization": f"Bearer {token_bob}"},
+        )
+        oid = r.json()["id"]
+        r = client.get(f"/api/orders/{oid}", headers={"Authorization": f"Bearer {token_alice}"})
+>       assert r.status_code == 404, f"alice must not read bob's order, got {r.status_code}"
+E       AssertionError: alice must not read bob's order, got 200
+E       assert 200 == 404
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_bugs.py:108: AssertionError
+___________________ test_b4_cannot_patch_other_users_order ____________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b4_cannot_patch_other_users_order(client):
+        token_alice = login(client, "alice")
+        token_bob = login(client, "bob")
+        r = client.post(
+            "/api/orders",
+            json={"customer_name": "B4 Co 2", "lines": [{"product_id": 1, "warehouse_id": 1, "quantity": 1}]},
+            headers={"Authorization": f"Bearer {token_bob}"},
+        )
+        oid = r.json()["id"]
+        r = client.patch(f"/api/orders/{oid}", json={"status": "allocated"},
+                         headers={"Authorization": f"Bearer {token_alice}"})
+>       assert r.status_code == 404
+E       assert 200 == 404
+E        +  where 200 = <Response [200 OK]>.status_code
+
+tests\test_bugs.py:122: AssertionError
+__________________________ test_b1_list_query_budget __________________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b1_list_query_budget(client):
+        """B1: listing one page must not issue one query per order (N+1)."""
+        token = login(client)
+        r = client.get("/api/orders?page=1&page_size=20", headers={"Authorization": f"Bearer {token}"})
+        qc = int(r.headers["X-Query-Count"])
+>       assert qc <= 8, f"list endpoint used {qc} queries, budget is 8"
+E       AssertionError: list endpoint used 94 queries, budget is 8
+E       assert 94 <= 8
+
+tests\test_bugs.py:130: AssertionError
+_______________________ test_b1_dashboard_query_budget ________________________
+
+client = <starlette.testclient.TestClient object at 0x000002343DA27680>
+
+    def test_b1_dashboard_query_budget(client):
+        """B1: the dashboard must aggregate in SQL, not one query per order."""
+        token = login(client)
+        r = client.get("/api/dashboard", headers={"Authorization": f"Bearer {token}"})
+        qc = int(r.headers["X-Query-Count"])
+>       assert qc <= 12, f"dashboard used {qc} queries, budget is 12"
+E       AssertionError: dashboard used 154 queries, budget is 12
+E       assert 154 <= 12
+
+tests\test_bugs.py:138: AssertionError
+============================== warnings summary ===============================
+..\..\..\..\..\venv312\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\17893\AppData\Local\Temp\opencode\venv312\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_bugs.py::test_b2_money_rounding_exact - AssertionError: exp...
+FAILED tests/test_bugs.py::test_b2_api_total_no_float_noise - AssertionError:...
+FAILED tests/test_bugs.py::test_b2_dashboard_today_bucket_uses_business_timezone
+FAILED tests/test_bugs.py::test_b4_cannot_read_other_users_order - AssertionE...
+FAILED tests/test_bugs.py::test_b4_cannot_patch_other_users_order - assert 20...
+FAILED tests/test_bugs.py::test_b1_list_query_budget - AssertionError: list e...
+FAILED tests/test_bugs.py::test_b1_dashboard_query_budget - AssertionError: d...
+=================== 7 failed, 18 passed, 1 warning in 1.21s ===================

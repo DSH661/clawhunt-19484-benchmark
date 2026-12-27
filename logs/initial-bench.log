@@ -1,0 +1,162 @@
+# scripts/bench.py against initial workspace (fresh seed 20261227, PostgreSQL 16.10, 3 rounds)
+$ python scripts/bench.py --port 35914 --token <redacted> --rounds 3
+
+{
+ "rounds": 3,
+ "results": [
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "status": 200,
+   "queries": 0,
+   "elapsed_ms": 50.55,
+   "bytes": 15
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20",
+   "status": 200,
+   "queries": 102,
+   "elapsed_ms": 64.06,
+   "bytes": 10178
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20&status=shipped",
+   "status": 200,
+   "queries": 108,
+   "elapsed_ms": 56.82,
+   "bytes": 10718
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders/1",
+   "status": 200,
+   "queries": 8,
+   "elapsed_ms": 6.63,
+   "bytes": 530
+  },
+  {
+   "method": "GET",
+   "path": "/api/dashboard",
+   "status": 200,
+   "queries": 150,
+   "elapsed_ms": 67.96,
+   "bytes": 772
+  },
+  {
+   "method": "GET",
+   "path": "/api/warehouses",
+   "status": 200,
+   "queries": 25,
+   "elapsed_ms": 35.76,
+   "bytes": 637
+  },
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "status": 200,
+   "queries": 0,
+   "elapsed_ms": 18.9,
+   "bytes": 15
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20",
+   "status": 200,
+   "queries": 102,
+   "elapsed_ms": 55.57,
+   "bytes": 10178
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20&status=shipped",
+   "status": 200,
+   "queries": 108,
+   "elapsed_ms": 62.07,
+   "bytes": 10718
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders/1",
+   "status": 200,
+   "queries": 8,
+   "elapsed_ms": 26.19,
+   "bytes": 530
+  },
+  {
+   "method": "GET",
+   "path": "/api/dashboard",
+   "status": 200,
+   "queries": 150,
+   "elapsed_ms": 64.56,
+   "bytes": 772
+  },
+  {
+   "method": "GET",
+   "path": "/api/warehouses",
+   "status": 200,
+   "queries": 25,
+   "elapsed_ms": 35.78,
+   "bytes": 637
+  },
+  {
+   "method": "GET",
+   "path": "/api/health",
+   "status": 200,
+   "queries": 0,
+   "elapsed_ms": 19.74,
+   "bytes": 15
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20",
+   "status": 200,
+   "queries": 102,
+   "elapsed_ms": 53.75,
+   "bytes": 10178
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders?page=1&page_size=20&status=shipped",
+   "status": 200,
+   "queries": 108,
+   "elapsed_ms": 61.11,
+   "bytes": 10718
+  },
+  {
+   "method": "GET",
+   "path": "/api/orders/1",
+   "status": 200,
+   "queries": 8,
+   "elapsed_ms": 29.65,
+   "bytes": 530
+  },
+  {
+   "method": "GET",
+   "path": "/api/dashboard",
+   "status": 200,
+   "queries": 150,
+   "elapsed_ms": 79.07,
+   "bytes": 772
+  },
+  {
+   "method": "GET",
+   "path": "/api/warehouses",
+   "status": 200,
+   "queries": 25,
+   "elapsed_ms": 36.09,
+   "bytes": 637
+  }
+ ]
+}
+
+endpoint summary (median over rounds):
+  /api/health: queries_median=0 elapsed_median=19.74ms
+  /api/orders?page=1&page_size=20: queries_median=102 elapsed_median=55.57ms -> budget queries<=8: FAIL
+  /api/orders?page=1&page_size=20&status=shipped: queries_median=108 elapsed_median=61.11ms -> budget queries<=8: FAIL
+  /api/orders/1: queries_median=8 elapsed_median=26.19ms -> budget queries<=6: FAIL
+  /api/dashboard: queries_median=150 elapsed_median=67.96ms -> budget queries<=12: FAIL
+  /api/warehouses: queries_median=25 elapsed_median=35.78ms -> budget queries<=14: FAIL
+
+all within budget: False

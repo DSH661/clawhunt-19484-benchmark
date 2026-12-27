@@ -1,0 +1,47 @@
+target: C:\Users\17893\AppData\Local\Temp\opencode\build\19484\pkg\solution\reference
+overall: PASS
+44/44 passed, 0 failed (expected 44 checks)
+  G01  PASS  health: exact match
+  G02  PASS  login_bad_password: exact match
+  G03  PASS  orders_page1_size3: exact match
+  G04  PASS  orders_shipped_size5: exact match
+  G05  PASS  order_1_detail_alice: exact match
+  G06  PASS  order_2_detail_bob: exact match
+  G07  PASS  dashboard: exact match
+  G08  PASS  warehouses: exact match
+  F01  PASS  health endpoint: GET /api/health -> 200 {'status': 'ok'}
+  F02  PASS  seed volumes deterministic: counts={'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}
+  F03  PASS  auth required on protected endpoints: all protected endpoints 401
+  F04  PASS  orders list pagination and shapes: pagination ok total=126
+  F05  PASS  status filter correctness: status filter matches DB for 5 statuses + bogus
+  F06  PASS  list parameter validation: validation 422 ok
+  F07  PASS  create order with 2 lines: order 127 created, stock decremented, detail ok
+  F08  PASS  create order validation: 7 validation cases ok
+  F09  PASS  insufficient stock rejected (409), stock unchanged: r1=409 r2=409 stock 2->2
+  F10  PASS  legal status transitions: order 128 pending->allocated->shipped->delivered
+  F11  PASS  illegal transitions rejected: illegal transitions rejected (409/400/404)
+  F12  PASS  cancel returns stock: stock 12->11->12, status 200
+  F13  PASS  line-item quantity edit (persist, stock, lock): quantity edit persisted + stock deltas + lock ok (order 131)
+  F14  PASS  ownership enforced on order reads (B4): ownership enforced on read (404 for non-owner)
+  F15  PASS  ownership enforced on writes (B4): ownership enforced on writes; DB unchanged
+  F16  PASS  not-found and invalid id handling: not-found / invalid-id / invalid-token handled
+  F17  PASS  dashboard 'today' bucket uses business timezone (B2): boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->12, today_value delta 12.5 (want +12.5)
+  F18  PASS  list reflects new order immediately: new order 133 visible immediately in list and filter
+  F19  PASS  exact decimal money in API responses (B2): money exact: order total 248.97, dashboard today_value 963.86
+  P01  PASS  list page_size=20 query budget (cold): GET /api/orders?page=3&page_size=20: status=200 queries=6 budget=8 elapsed=17.6ms
+  P02  PASS  list page_size=50 query budget (cold): GET /api/orders?page=2&page_size=50: status=200 queries=6 budget=8 elapsed=33.3ms
+  P03  PASS  status-filter query budget + list p95 latency: status filter queries=6 (budget 8), list p95=32.3ms (budget 400.0ms)
+  P04  PASS  order detail query budget (cold): GET /api/orders/4: status=200 queries=5 budget=6 elapsed=29.0ms
+  P05  PASS  dashboard query budget + p95 latency: dashboard queries=4 (budget 12), p95=32.0ms (budget 600.0ms)
+  P06  PASS  warehouses query budget (cold): GET /api/warehouses: status=200 queries=3 budget=14 elapsed=29.9ms
+  C01  PASS  no oversell under concurrent orders (B3): 12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 5 accepted, 7 rejected, stock 0; round 2: 5 accepted, 7 rejected, stock 0
+  A01  PASS  PostgreSQL statement-log audit available: audit active on C:\Users\17893\AppData\Local\Temp\opencode\pg\pglogs\postgresql.log (0 probe lines)
+  A02  PASS  cold list <= 8 statements in PG log: status=200 statements_in_pg_log=6 (budget 8)
+  A03  PASS  cold dashboard <= 12 statements + SQL GROUP BY: status=200 statements=4 (budget 12), group_by_queries=1
+  A04  PASS  no N+1 pattern in PG log: order_items=1, products=1, warehouses=1 statements in one 20-row list request (each must be <= 3)
+  E01  PASS  UI login + order list renders (20 rows, total matches API): login ok, rows=20, pager='Prev\nPage 1 / 8 (142 orders)\nNext', api_total=142
+  E02  PASS  status filter narrows list to shipped rows: filter shipped shows 20 shipped rows; reset shows 20 rows
+  E03  PASS  create order through the form; appears at top of list: created order 144, first row status=pending
+  E04  PASS  open order detail; actions for current status offered: detail shows 'Status: pending', transition-allocated button present=True
+  E05  PASS  B5: list row refreshes after detail status transition: list row 144 refreshed to allocated after transition
+  E06  PASS  B6: edited line quantity persists after save + reopen: edited qty 1->2; reopened UI shows 2, API shows 2

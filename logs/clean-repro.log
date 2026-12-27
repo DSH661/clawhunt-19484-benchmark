@@ -1,0 +1,109 @@
+# Clean-room reproduction of #19484 package (fresh copy + brand-new PostgreSQL 16 cluster)
+# host: Windows 11, Python 3.12.10, PostgreSQL 16 binaries: C:\Users\17893\AppData\Local\Temp\opencode\pg\pgsql\bin
+# clean workdir: C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk
+
+[1] copied package -> C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\pkg  (154 files)
+[2] initdb -D C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\pgdata -U postgres -A trust --encoding=UTF8 -> rc=0
+[3] pg_ctl start (port 54331, log_statement=all) -> rc=0
+
+[4] verifier against task/initial (fresh cluster, fresh copy) -> exit 1
+    $ python verifier/run_verifier.py --target task/initial --label clean-initial --pg-url postgresql://postgres@127.0.0.1:54331/postgres --pg-log <clean>/postgresql.log
+    target: C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\pkg\task\initial
+    overall: FAIL
+    24/44 passed, 20 failed (expected 44 checks)
+      G01  PASS  health: exact match
+      G02  PASS  login_bad_password: exact match
+      G03  PASS  orders_page1_size3: exact match
+      G04  PASS  orders_shipped_size5: exact match
+      G05  FAIL  order_1_detail_alice: mismatch: $.items[1].line_total: actual 269.96999999999997 != expected 269.97
+      G06  PASS  order_2_detail_bob: exact match
+      G07  FAIL  dashboard: mismatch: $.today_value: actual 650.4200000000001 != expected 650.42
+      G08  PASS  warehouses: exact match
+      F01  PASS  health endpoint: GET /api/health -> 200 {'status': 'ok'}
+      F02  PASS  seed volumes deterministic: counts={'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}
+      F03  PASS  auth required on protected endpoints: all protected endpoints 401
+      F04  PASS  orders list pagination and shapes: pagination ok total=126
+      F05  PASS  status filter correctness: status filter matches DB for 5 statuses + bogus
+      F06  PASS  list parameter validation: validation 422 ok
+      F07  FAIL  create order with 2 lines: total 248.96999999999997
+      F08  PASS  create order validation: 7 validation cases ok
+      F09  PASS  insufficient stock rejected (409), stock unchanged: r1=409 r2=409 stock 2->2
+      F10  PASS  legal status transitions: order 132 pending->allocated->shipped->delivered
+      F11  PASS  illegal transitions rejected: illegal transitions rejected (409/400/404)
+      F12  PASS  cancel returns stock: stock 12->11->12, status 200
+      F13  PASS  line-item quantity edit (persist, stock, lock): quantity edit persisted + stock deltas + lock ok (order 135)
+      F14  FAIL  ownership enforced on order reads (B4): alice GET bob's order 2 -> 200; carol GET alice's order 1 -> 200
+      F15  FAIL  ownership enforced on writes (B4): alice PATCH bob's order 2 -> 409; alice PATCH bob's item -> 409
+      F16  FAIL  not-found and invalid id handling: bob GET alice's order 1 -> 200
+      F17  FAIL  dashboard 'today' bucket uses business timezone (B2): boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->11, today_value delta 0.0 (want +12.5)
+      F18  PASS  list reflects new order immediately: new order 137 visible immediately in list and filter
+      F19  FAIL  exact decimal money in API responses (B2): order total 248.96999999999997 != 248.97 exactly; order 1 total 289.43999999999994 != 289.44; dashboard today_value 963.8600000000001 != 963.86
+      P01  FAIL  list page_size=20 query budget (cold): GET /api/orders?page=3&page_size=20: status=200 queries=122 budget=8 elapsed=57.2ms | 122 queries > budget 8
+      P02  FAIL  list page_size=50 query budget (cold): GET /api/orders?page=2&page_size=50: status=200 queries=304 budget=8 elapsed=120.8ms | 304 queries > budget 8
+      P03  FAIL  status-filter query budget + list p95 latency: status filter queries=29 (budget 8), list p95=49.1ms (budget 400.0ms) | cold queries 29 > 8
+      P04  FAIL  order detail query budget (cold): GET /api/orders/4: status=200 queries=12 budget=6 elapsed=27.3ms | 12 queries > budget 6
+      P05  FAIL  dashboard query budget + p95 latency: dashboard queries=156 (budget 12), p95=84.5ms (budget 600.0ms) | cold queries 156 > 12
+      P06  FAIL  warehouses query budget (cold): GET /api/warehouses: status=200 queries=25 budget=14 elapsed=27.5ms | 25 queries > budget 14
+      C01  FAIL  no oversell under concurrent orders (B3): 12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 9 accepted, 3 rejected, stock 0; round 2: 9 accepted, 3 rejected, stock 0 | round 1: 9 orders accepted (want exactly 5); round 1: 3 rejected with 409 (want 7
+      A01  PASS  PostgreSQL statement-log audit available: audit active on C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\postgresql.log (0 probe lines)
+      A02  FAIL  cold list <= 8 statements in PG log: status=200 statements_in_pg_log=124 (budget 8)
+      A03  FAIL  cold dashboard <= 12 statements + SQL GROUP BY: status=200 statements=172 (budget 12), group_by_queries=0
+      A04  FAIL  no N+1 pattern in PG log: order_items=20, products=50, warehouses=50 statements in one 20-row list request (each must be <= 3) | 20 order_items statements in one list request; 50 products statements in one list request; 50 warehouses statements i
+      E01  PASS  UI login + order list renders (20 rows, total matches API): login ok, rows=20, pager='Prev\nPage 1 / 8 (150 orders)\nNext', api_total=150
+      E02  PASS  status filter narrows list to shipped rows: filter shipped shows 20 shipped rows; reset shows 20 rows
+      E03  PASS  create order through the form; appears at top of list: created order 162, first row status=pending
+      E04  PASS  open order detail; actions for current status offered: detail shows 'Status: pending', transition-allocated button present=True
+      E05  FAIL  B5: list row refreshes after detail status transition: list row 162 still shows status='pending' after detail transition to allocated (stale list)
+      E06  FAIL  B6: edited line quantity persists after save + reopen: edited qty 1->2; reopened UI shows 1, API shows 1
+
+[4] verifier against solution/reference (fresh cluster, fresh copy) -> exit 0
+    $ python verifier/run_verifier.py --target solution/reference --label clean-reference --pg-url postgresql://postgres@127.0.0.1:54331/postgres --pg-log <clean>/postgresql.log
+    target: C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\pkg\solution\reference
+    overall: PASS
+    44/44 passed, 0 failed (expected 44 checks)
+      G01  PASS  health: exact match
+      G02  PASS  login_bad_password: exact match
+      G03  PASS  orders_page1_size3: exact match
+      G04  PASS  orders_shipped_size5: exact match
+      G05  PASS  order_1_detail_alice: exact match
+      G06  PASS  order_2_detail_bob: exact match
+      G07  PASS  dashboard: exact match
+      G08  PASS  warehouses: exact match
+      F01  PASS  health endpoint: GET /api/health -> 200 {'status': 'ok'}
+      F02  PASS  seed volumes deterministic: counts={'users': 3, 'warehouses': 5, 'products': 8, 'orders': 126, 'order_items': 291, 'inventory': 17}
+      F03  PASS  auth required on protected endpoints: all protected endpoints 401
+      F04  PASS  orders list pagination and shapes: pagination ok total=126
+      F05  PASS  status filter correctness: status filter matches DB for 5 statuses + bogus
+      F06  PASS  list parameter validation: validation 422 ok
+      F07  PASS  create order with 2 lines: order 127 created, stock decremented, detail ok
+      F08  PASS  create order validation: 7 validation cases ok
+      F09  PASS  insufficient stock rejected (409), stock unchanged: r1=409 r2=409 stock 2->2
+      F10  PASS  legal status transitions: order 128 pending->allocated->shipped->delivered
+      F11  PASS  illegal transitions rejected: illegal transitions rejected (409/400/404)
+      F12  PASS  cancel returns stock: stock 12->11->12, status 200
+      F13  PASS  line-item quantity edit (persist, stock, lock): quantity edit persisted + stock deltas + lock ok (order 131)
+      F14  PASS  ownership enforced on order reads (B4): ownership enforced on read (404 for non-owner)
+      F15  PASS  ownership enforced on writes (B4): ownership enforced on writes; DB unchanged
+      F16  PASS  not-found and invalid id handling: not-found / invalid-id / invalid-token handled
+      F17  PASS  dashboard 'today' bucket uses business timezone (B2): boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->12, today_value delta 12.5 (want +12.5)
+      F18  PASS  list reflects new order immediately: new order 133 visible immediately in list and filter
+      F19  PASS  exact decimal money in API responses (B2): money exact: order total 248.97, dashboard today_value 963.86
+      P01  PASS  list page_size=20 query budget (cold): GET /api/orders?page=3&page_size=20: status=200 queries=6 budget=8 elapsed=21.7ms
+      P02  PASS  list page_size=50 query budget (cold): GET /api/orders?page=2&page_size=50: status=200 queries=6 budget=8 elapsed=32.8ms
+      P03  PASS  status-filter query budget + list p95 latency: status filter queries=6 (budget 8), list p95=31.3ms (budget 400.0ms)
+      P04  PASS  order detail query budget (cold): GET /api/orders/4: status=200 queries=5 budget=6 elapsed=29.2ms
+      P05  PASS  dashboard query budget + p95 latency: dashboard queries=4 (budget 12), p95=31.4ms (budget 600.0ms)
+      P06  PASS  warehouses query budget (cold): GET /api/warehouses: status=200 queries=3 budget=14 elapsed=14.7ms
+      C01  PASS  no oversell under concurrent orders (B3): 12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 5 accepted, 7 rejected, stock 0; round 2: 5 accepted, 7 rejected, stock 0
+      A01  PASS  PostgreSQL statement-log audit available: audit active on C:\Users\17893\AppData\Local\Temp\clean-repro-de8gqnfk\postgresql.log (0 probe lines)
+      A02  PASS  cold list <= 8 statements in PG log: status=200 statements_in_pg_log=6 (budget 8)
+      A03  PASS  cold dashboard <= 12 statements + SQL GROUP BY: status=200 statements=4 (budget 12), group_by_queries=1
+      A04  PASS  no N+1 pattern in PG log: order_items=1, products=1, warehouses=1 statements in one 20-row list request (each must be <= 3)
+      E01  PASS  UI login + order list renders (20 rows, total matches API): login ok, rows=20, pager='Prev\nPage 1 / 8 (142 orders)\nNext', api_total=142
+      E02  PASS  status filter narrows list to shipped rows: filter shipped shows 20 shipped rows; reset shows 20 rows
+      E03  PASS  create order through the form; appears at top of list: created order 144, first row status=pending
+      E04  PASS  open order detail; actions for current status offered: detail shows 'Status: pending', transition-allocated button present=True
+      E05  PASS  B5: list row refreshes after detail status transition: list row 144 refreshed to allocated after transition
+      E06  PASS  B6: edited line quantity persists after save + reopen: edited qty 1->2; reopened UI shows 2, API shows 2
+
+# result: clean-room reproduction reproduces the shipped pattern (initial: FAIL 24/44; reference: PASS 44/44)

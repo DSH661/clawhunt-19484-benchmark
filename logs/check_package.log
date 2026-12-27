@@ -1,0 +1,6 @@
+part 1 task: task statement + docs + initial workspace: OK (58/58 checks)
+part 2 solution: reference workspace + patch + design + benchmarks: OK (63/63 checks)
+part 3 verification: rubric + independent verifier + goldens + variants + reports: OK (56/56 checks)
+part 4 provenance: README/SOURCES/LICENSE/THIRD-PARTY/UNIQUENESS + tools + logs: OK (19/19 checks)
+4/4 parts present
+manifest: absent

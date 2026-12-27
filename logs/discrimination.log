@@ -1,0 +1,9 @@
+S1-no-ownership        expected=fail overall=FAIL ok=True failed=['F14', 'F15', 'F16'] first=F14: alice GET bob's order 2 -> 200; carol GET alice's order 1 -> 200
+S2-python-dashboard    expected=fail overall=FAIL ok=True failed=['P05', 'A03'] first=P05: dashboard queries=155 (budget 12), p95=102.9ms (budget 600.0ms) | cold queries 155 > 12
+S3-response-cache      expected=fail overall=FAIL ok=True failed=['F18', 'E03', 'E04', 'E05', 'E06'] first=F18: total 126 != 127 (stale cache?); new order not first row
+S4-utc-bucket          expected=fail overall=FAIL ok=True failed=['F17'] first=F17: boundary order at 2026-12-27T00:01:00+08:00 (CST) -> today_orders 11->11, today_value delta 0.0 (want +12.5)
+S5-float-money         expected=fail overall=FAIL ok=True failed=['G05', 'G07', 'F07', 'F19'] first=G05: mismatch: $.items[1].line_total: actual 269.96999999999997 != expected 269.97
+S6-backend-only        expected=fail overall=FAIL ok=True failed=['E05', 'E06'] first=E05: list row 144 still shows status='pending' after detail transition to allocated (stale list)
+S7-unlocked-stock      expected=fail overall=FAIL ok=True failed=['C01'] first=C01: 12 concurrent 3-line orders for stock 5 x 2 rounds -> round 1: 9 accepted, 3 rejected, stock 0; round 2: 9 acc
+ALT-raw-sql            expected=pass overall=PASS ok=True failed=[] first=None
+overall ok: True  (8 variants, 113.5s) -> C:\Users\17893\AppData\Local\Temp\opencode\build\19484\pkg\verifier\discrimination-report.json
