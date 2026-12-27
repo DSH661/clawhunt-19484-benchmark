@@ -1,0 +1,6 @@
+{
+ "id": "S3-response-cache",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Makes repeated list requests cheap with an in-process response cache that is never invalidated: the list goes stale after a new order."
+}
