@@ -1,0 +1,6 @@
+{
+ "id": "S5-float-money",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Money is summed as binary floats again (B2 rounding unfixed): totals like 248.96999999999997 leak into JSON."
+}
