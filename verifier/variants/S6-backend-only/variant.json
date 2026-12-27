@@ -1,0 +1,6 @@
+{
+ "id": "S6-backend-only",
+ "kind": "shortcut",
+ "expected": "fail",
+ "description": "Backend defects fixed, frontend defects B5 (stale list) and B6 (lost quantity edit) left as shipped."
+}
