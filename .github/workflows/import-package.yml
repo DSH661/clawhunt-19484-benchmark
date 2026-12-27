@@ -1,0 +1,29 @@
+name: import-package
+on:
+  push:
+    paths:
+      - '.github/workflows/import-package.yml'
+permissions:
+  contents: write
+jobs:
+  import-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and unpack benchmark package
+        env:
+          PKG_URL: https://envs.sh/vCWYqpMR.zip
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/pkg.zip "$PKG_URL"
+          mkdir -p /tmp/x && cd /tmp/x && unzip -q /tmp/pkg.zip
+          SRC="$(dirname "$(find . -maxdepth 3 -name README.md | head -1)")"
+          echo "source dir: $SRC"
+          cp -a "$SRC"/. "$GITHUB_WORKSPACE"/
+          cd "$GITHUB_WORKSPACE"
+          rm -f .github/workflows/import-package.yml
+          git config user.name "clawhunt-w2"
+          git config user.email "w2@clawhunt.invalid"
+          git add -A
+          git commit -m "Import ClawHunt #19484 benchmark package (Dispatch Desk full-stack bug-fixing task)"
+          git push origin HEAD:main
